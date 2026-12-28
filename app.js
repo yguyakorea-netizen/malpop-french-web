@@ -315,7 +315,7 @@
     var gw = gwItems.length ? { total: gwItems.length, sample: tierCount(gwItems), pro: gwItems.length - tierCount(gwItems) } : { total: 200, sample: 20, pro: 180 };
     var vocTotal = (vocabData().counts && vocabData().counts.total) || v.length;
     var allTotal = pr.length + vocTotal + vb.length + rz.length + pt.length + sv.length + rg.length + tb.length + gw.total;
-    return {
+    var res = {
       pron: pr.length,
       pat: pat, patS: patS, patP: patP,
       patB: pLv.beginner || 0, patT: pLv.travel || 0, patE: pLv.polite || 0,
@@ -333,7 +333,11 @@
       gw: gw.total, gwS: gw.sample, gwP: gw.pro,
       all: allTotal
     };
+    /* v2.0 — labels show the full 11,000-item pack even before the lazy extension files arrive */
+    for (var fk in FINAL_COUNTS) if (res[fk] != null && res[fk] < FINAL_COUNTS[fk]) res[fk] = FINAL_COUNTS[fk];
+    return res;
   }
+  var FINAL_COUNTS = { voc: 5000, vocS: 125, vocP: 4875, vb: 100, vbS: 20, vbP: 80, rz: 100, rzS: 6, rzP: 94, pat: 3000, patS: 120, patP: 2880, surv: 2000, survS: 164, survP: 1836, rg: 400, rgS: 33, rgP: 367, tb: 155, tbS: 12, tbP: 143, gw: 200, gwS: 20, gwP: 180, all: 11000 };
   function fmtCounts(str) {
     var c = dataCounts();
     return String(str).replace(/\{(pron|patB|patT|patE|patS|patP|pat|survS|survP|surv|rgS|rgP|rg|tbS|tbP|tb|voc|vocS|vocP|vb|vbS|vbP|rz|rzS|rzP|bz|bzS|bzP|hm|hmS|hmP|lt|ltS|ltP|gw|gwS|gwP|all)\}/g, function (m, k) {
