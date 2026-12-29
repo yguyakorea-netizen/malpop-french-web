@@ -345,7 +345,233 @@
     });
   }
 
+  /* ═══════════════ 🔊 Free-sample native MP3 map (audio/sample/*.mp3 · 160 clips · Sulafat 24 kHz mono 48 kbps −16 LUFS)
+     First-exposure SAMPLE cards across the site — Sounds 5 groups × (first 2 heads + example) ·
+     Vocab 35 categories × first word · Survival 41 situations × first phrase · Patterns 12 levels × first pattern × 2 examples ·
+     Vibe 5 sets × 3 temperatures · Rizz 6 SAMPLE lines · Regional 3 regions × (Paris + regional) ·
+     Textbook vs Real 4 × 2 · Glue Words 5 categories × (word + example) —
+     maps the exact card text (data-speak / data-loop3) → audio/sample/<id>.mp3.
+     MP3-first playback (playbackRate 1.0x / 0.8x / 0.75x, pitch preserved); any missing/failed clip falls back to the smart-voice Web Speech fr-FR TTS. ═══════════════ */
+  var SAMPLE_AUDIO_BASE = 'audio/sample/';
+  var SAMPLE_AUDIO_MAP = {
+    "rue": "pr-r-01.mp3",
+    "rouge": "pr-r-02.mp3",
+    "J'habite dans cette rue.": "pr-r-01-ex1.mp3",
+    "tu": "pr-u-01.mp3",
+    "vue": "pr-u-02.mp3",
+    "Tu veux tout le gâteau ?": "pr-u-01-ex1.mp3",
+    "bonbon": "pr-nasal-01.mp3",
+    "enfant": "pr-nasal-02.mp3",
+    "Tu veux un bonbon ?": "pr-nasal-01-ex1.mp3",
+    "les amis": "pr-liaison-01.mp3",
+    "un enfant": "pr-liaison-02.mp3",
+    "Les amis arrivent à huit heures.": "pr-liaison-01-ex1.mp3",
+    "hôtel": "pr-muet-01.mp3",
+    "parler": "pr-muet-02.mp3",
+    "Je cherche mon hôtel.": "pr-muet-01-ex1.mp3",
+    "bonjour": "voc-greet-01.mp3",
+    "heure": "voc-time-01.mp3",
+    "manger": "voc-food-01.mp3",
+    "voyager": "voc-travel-01.mp3",
+    "travail": "voc-work-01.mp3",
+    "portable": "voc-tech-01.mp3",
+    "content": "voc-feel-01.mp3",
+    "maison": "voc-home-01.mp3",
+    "corps": "voc-body-01.mp3",
+    "aller": "voc-verb-01.mp3",
+    "chemise": "voc-clothes-01.mp3",
+    "achat": "voc-shop-01.mp3",
+    "banque": "voc-money-01.mp3",
+    "météo": "voc-nature-01.mp3",
+    "sport": "voc-sport-01.mp3",
+    "art": "voc-arts-01.mp3",
+    "école": "voc-school-01.mp3",
+    "voiture": "voc-car-01.mp3",
+    "mairie": "voc-city-01.mp3",
+    "animal": "voc-animals-01.mp3",
+    "réfrigérateur": "voc-kitchen-01.mp3",
+    "grand": "voc-adj-01.mp3",
+    "aimer": "voc-verb2-01.mp3",
+    "famille": "voc-social-01.mp3",
+    "routine": "voc-routine-01.mp3",
+    "ouf": "voc-argot-01.mp3",
+    "bof": "voc-onoma-01.mp3",
+    "pelle": "voc-tool-01.mp3",
+    "trotteur": "voc-baby-01.mp3",
+    "mosquée": "voc-belief-01.mp3",
+    "procureur de la République": "voc-law-01.mp3",
+    "magnétisme": "voc-science-01.mp3",
+    "préhistoire": "voc-history-01.mp3",
+    "Père Noël": "voc-tradition-01.mp3",
+    "tweet": "voc-media-01.mp3",
+    "Où est l'enregistrement ?": "sv-airport-01.mp3",
+    "Bonjour, voici mon passeport.": "sv-immigration-01.mp3",
+    "J'ai une réservation au nom de Kim.": "sv-hotel-01.mp3",
+    "Une table pour deux, s'il vous plaît.": "sv-restaurant-01.mp3",
+    "Un taxi pour la gare, s'il vous plaît.": "sv-taxi-01.mp3",
+    "Un café, s'il vous plaît.": "sv-cafe-01.mp3",
+    "Combien ça coûte ?": "sv-shopping-01.mp3",
+    "Je voudrais voir un médecin.": "sv-hospital-01.mp3",
+    "Au secours !": "sv-emergency-01.mp3",
+    "Un billet pour Lyon, s'il vous plaît.": "sv-train-01.mp3",
+    "Où est la station de métro la plus proche ?": "sv-metro-01.mp3",
+    "Excusez-moi, je cherche la gare.": "sv-direction-01.mp3",
+    "La pharmacie est-elle ouverte le dimanche ?": "sv-pharmacy-01.mp3",
+    "Je voudrais signaler un vol.": "sv-police-01.mp3",
+    "Où est le distributeur automatique le plus proche ?": "sv-bank-01.mp3",
+    "Où puis-je acheter une carte SIM ?": "sv-phone-01.mp3",
+    "Où commence le sentier de randonnée ?": "sv-outdoor-01.mp3",
+    "Combien coûte l'entrée ?": "sv-sights-01.mp3",
+    "Où est la laverie la plus proche ?": "sv-errands-01.mp3",
+    "Je voudrais essayer cette robe.": "sv-clothes-01.mp3",
+    "Je voudrais prendre rendez-vous avec un médecin.": "sv-doctor-01.mp3",
+    "Pourriez-vous me donner une chambre calme ?": "sv-hotelstay-01.mp3",
+    "Je voudrais louer une voiture.": "sv-cardrive-01.mp3",
+    "Dois-je retirer ma ceinture ?": "sv-security-01.mp3",
+    "Salut, moi c'est Kim.": "sv-friends-01.mp3",
+    "Je travaille dans une entreprise de logiciels.": "sv-work-01.mp3",
+    "Où est la salle de classe ?": "sv-school-01.mp3",
+    "Quel temps fait-il aujourd'hui ?": "sv-weather-01.mp3",
+    "Quelle heure est-il ?": "sv-time-01.mp3",
+    "Qu'est-ce qu'on peut faire ce soir ?": "sv-culture-01.mp3",
+    "Où est la salle de sport ?": "sv-sports-01.mp3",
+    "Bonsoir, avez-vous une table pour deux ?": "sv-nightlife-01.mp3",
+    "Où se trouve le bureau de poste le plus proche ?": "sv-post-01.mp3",
+    "Je voudrais visiter l'appartement annoncé en ligne.": "sv-rent-01.mp3",
+    "Je voudrais prendre rendez-vous pour une coupe.": "sv-salon-01.mp3",
+    "Je voudrais prendre rendez-vous à la préfecture.": "sv-admin-01.mp3",
+    "Je voudrais commander une pizza à emporter.": "sv-delivery-01.mp3",
+    "J'ai eu un accident de la route.": "sv-accident-01.mp3",
+    "Bonjour, je suis votre nouveau voisin.": "sv-neighbor-01.mp3",
+    "Excusez-moi, avez-vous vu un enfant seul ?": "sv-kids-01.mp3",
+    "Est-ce que la plage est surveillée ?": "sv-beach-01.mp3",
+    "Je suis Léa.": "pt-b-01-ex1.mp3",
+    "Je suis fatigué.": "pt-b-01-ex2.mp3",
+    "Je voudrais une baguette, s'il vous plaît.": "pt-t-01-ex1.mp3",
+    "Je voudrais deux timbres, s'il vous plaît.": "pt-t-01-ex2.mp3",
+    "Je vous prie de patienter un instant.": "pt-p-01-ex1.mp3",
+    "Je vous prie de signer ici.": "pt-p-01-ex2.mp3",
+    "Est-ce que tu viens ?": "pt-qu-001-ex1.mp3",
+    "Est-ce que tu aimes le café ?": "pt-qu-001-ex2.mp3",
+    "À mon avis, c'est une bonne idée.": "pt-op-001-ex1.mp3",
+    "À mon avis, il a raison.": "pt-op-001-ex2.mp3",
+    "Hier, j'ai vu un vieil ami.": "pt-st-001-ex1.mp3",
+    "Hier, j'ai mangé au resto.": "pt-st-001-ex2.mp3",
+    "Ça te dirait un café ?": "pt-so-001-ex1.mp3",
+    "Ça te dirait un ciné ?": "pt-so-001-ex2.mp3",
+    "Bonjour Marie,": "pt-wo-001-ex1.mp3",
+    "Bonjour Paul,": "pt-wo-001-ex2.mp3",
+    "Je suis content.": "pt-em-001-ex1.mp3",
+    "Je suis très content.": "pt-em-001-ex2.mp3",
+    "Je voudrais un café.": "pt-sh-001-ex1.mp3",
+    "Je voudrais ce sac.": "pt-sh-001-ex2.mp3",
+    "J'ai mal à la tête.": "pt-he-001-ex1.mp3",
+    "J'ai mal au dos.": "pt-he-001-ex2.mp3",
+    "Allô ?": "pt-ph-001-ex1.mp3",
+    "Allô, j'écoute.": "pt-ph-001-ex2.mp3",
+    "Salut ! Ça fait un bail !": "vb-greeting-01-lv0.mp3",
+    "Ça fait plaisir de te voir ! Tu vas bien ?": "vb-greeting-01-lv1.mp3",
+    "Bonjour, quel plaisir de vous revoir !": "vb-greeting-01-lv2.mp3",
+    "Un p'tit café, s'il vous plaît.": "vb-cafe-01-lv0.mp3",
+    "Je voudrais un café, s'il vous plaît.": "vb-cafe-01-lv1.mp3",
+    "Un café, je vous prie.": "vb-cafe-01-lv2.mp3",
+    "Tu peux me passer ton chargeur ?": "vb-request-01-lv0.mp3",
+    "Est-ce que je peux emprunter votre chargeur ?": "vb-request-01-lv1.mp3",
+    "Pourriez-vous me prêter votre chargeur, s'il vous plaît ?": "vb-request-01-lv2.mp3",
+    "Désolé pour le retard !": "vb-apology-01-lv0.mp3",
+    "Désolé de vous avoir fait attendre.": "vb-apology-01-lv1.mp3",
+    "Je vous prie de m'excuser pour ce retard.": "vb-apology-01-lv2.mp3",
+    "Merci, c'est trop gentil !": "vb-thanks-01-lv0.mp3",
+    "Merci beaucoup, c'est très gentil.": "vb-thanks-01-lv1.mp3",
+    "Je vous remercie beaucoup pour ce cadeau.": "vb-thanks-01-lv2.mp3",
+    "Ton sourire illumine ma journée.": "rz-cute-01.mp3",
+    "Tu es la meilleure partie de ma journée.": "rz-cute-02.mp3",
+    "On se boit un café un de ces jours ?": "rz-smooth-01.mp3",
+    "T'as un bon plan pour ce week-end ?": "rz-smooth-02.mp3",
+    "J'ai passé une excellente soirée en votre compagnie.": "rz-classy-01.mp3",
+    "Vous avez un esprit très vif.": "rz-classy-02.mp3",
+    "Je prends le petit-déjeuner.": "rg-qc-us.mp3",
+    "Je prends le déjeuner.": "rg-qc-other.mp3",
+    "Il y a soixante-dix euros.": "rg-be-us.mp3",
+    "Il y a septante euros.": "rg-be-other.mp3",
+    "Un pain au chocolat.": "rg-south-us.mp3",
+    "Une chocolatine.": "rg-south-other.mp3",
+    "Bonjour, comment allez-vous ?": "tb-01-tb.mp3",
+    "Salut, ça va ?": "tb-01-real.mp3",
+    "Je m'appelle Kim. Je suis étudiant.": "tb-02-tb.mp3",
+    "Moi, c'est Kim.": "tb-02-real.mp3",
+    "Au revoir. À la prochaine fois.": "tb-03-tb.mp3",
+    "Allez, à plus !": "tb-03-real.mp3",
+    "Je vous remercie infiniment.": "tb-04-tb.mp3",
+    "Merci mille fois !": "tb-04-real.mp3",
+    "mais": "gw-connector-w.mp3",
+    "Je voudrais venir, mais je travaille ce soir.": "gw-connector-ex.mp3",
+    "vraiment": "gw-adverb-w.mp3",
+    "C'est vraiment délicieux.": "gw-adverb-ex.mp3",
+    "bah": "gw-filler-w.mp3",
+    "Bah, on verra demain.": "gw-filler-ex.mp3",
+    "tu veux / vous voulez": "gw-pair-w.mp3",
+    "Tu veux un café ? · Vous voulez un café ?": "gw-pair-ex.mp3",
+    "d'abord": "gw-phrase-w.mp3",
+    "D'abord, laisse-moi expliquer.": "gw-phrase-ex.mp3"
+  };
+  function sampleKey(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function sampleAudioFor(text) {
+    var k = sampleKey(text);
+    if (!k) return null;
+    var f = Object.prototype.hasOwnProperty.call(SAMPLE_AUDIO_MAP, k) ? SAMPLE_AUDIO_MAP[k] : null;
+    return f ? (SAMPLE_AUDIO_BASE + f) : null;
+  }
+  var sampleAudioEl = null;
+  var sampleAudioToken = 0;
+  function getSampleAudioEl() {
+    if (!sampleAudioEl && typeof window.Audio === 'function') {
+      sampleAudioEl = new window.Audio();
+      sampleAudioEl.preload = 'auto';
+    }
+    return sampleAudioEl;
+  }
+  function stopSampleAudio() {
+    sampleAudioToken++;
+    if (sampleAudioEl) {
+      try { sampleAudioEl.onended = null; sampleAudioEl.onerror = null; sampleAudioEl.pause(); sampleAudioEl.currentTime = 0; } catch (e) {}
+    }
+  }
+  function playSampleMp3(url, rate, onDone, onFail) {
+    var a = getSampleAudioEl();
+    if (!a || !url) return false;
+    var r = Number(rate) || 1;
+    var my = ++sampleAudioToken;
+    try { a.onended = null; a.onerror = null; a.onloadedmetadata = null; a.onplay = null; a.pause(); } catch (e) {}
+    function cleanup() { try { a.onended = null; a.onerror = null; a.onloadedmetadata = null; a.onplay = null; } catch (e) {} }
+    function finish(ok) {
+      if (my !== sampleAudioToken) return;
+      cleanup();
+      if (ok) { if (onDone) onDone('done'); }
+      else { try { a.pause(); } catch (e) {} if (onFail) onFail(); }
+    }
+    try {
+      a.src = url;
+      a.playbackRate = r;
+      a.defaultPlaybackRate = r;
+      if ('preservesPitch' in a) a.preservesPitch = true;
+      try { a.webkitPreservesPitch = true; a.mozPreservesPitch = true; } catch (e) {}
+    } catch (e) { cleanup(); if (onFail) onFail(); return false; }
+    a.onloadedmetadata = function () { if (my !== sampleAudioToken) return; try { a.playbackRate = r; } catch (e) {} };
+    a.onplay = function () { if (my !== sampleAudioToken) return; try { a.playbackRate = r; } catch (e) {} };
+    a.onended = function () { finish(true); };
+    a.onerror = function () { finish(false); };
+    var p;
+    try { p = a.play(); } catch (e) { finish(false); return false; }
+    if (p && typeof p.then === 'function') {
+      p.then(function () { if (my === sampleAudioToken) { try { a.playbackRate = r; } catch (e) {} } })
+       .catch(function () { finish(false); });
+    }
+    return true;
+  }
+
   /* ═══════════════ TTS (Web Speech API — smart voice ranking: exact locale › quality · safe fallback) ═══════════════ */
+
   var voiceCache = {};
   var voiceNoticeShown = false;
   var VOICE_FALLBACK = {
@@ -413,7 +639,7 @@
   if ('speechSynthesis' in window) {
     try { window.speechSynthesis.addEventListener('voiceschanged', function () { voiceCache = {}; }); } catch (e) {}
   }
-  function speak(text, rate, lang) {
+  function speakTts(text, rate, lang) {
     rate = rate || 1;
     lang = lang || 'fr-FR';
     if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') {
@@ -421,7 +647,7 @@
       return false;
     }
     try {
-      if (loop.active) stopLoop(true);
+      stopSampleAudio();
       window.speechSynthesis.cancel();
       var u = new window.SpeechSynthesisUtterance(String(text));
       u.lang = lang;
@@ -433,6 +659,20 @@
       questStep('listen');
       return true;
     } catch (e) { return false; }
+  }
+  function speak(text, rate, lang) {
+    rate = rate || 1;
+    lang = lang || 'fr-FR';
+    if (loop.active) stopLoop(true);
+    if (/^fr/i.test(String(lang))) {
+      var surl = sampleAudioFor(text);
+      if (surl) {
+        try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+        var started = playSampleMp3(surl, rate, null, function () { speakTts(text, rate, lang); });
+        if (started) { questStep('listen'); return true; }
+      }
+    }
+    return speakTts(text, rate, lang);
   }
   function pulse(btn) {
     if (!btn) return;
@@ -461,6 +701,7 @@
     loop.active = false;
     clearLoopTimers();
     resetLoopBtn();
+    stopSampleAudio();
     try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
   }
   function speakRaw(text, rate, lang, onEnd) {
@@ -473,9 +714,51 @@
     u.onerror = fin;
     try { window.speechSynthesis.speak(u); } catch (e) { window.setTimeout(fin, 60); }
   }
+  function speakLoop3Mp3(text, btn, url) {
+    var my = ++loop.token;
+    loop.active = true; loop.btn = btn;
+    btn.classList.add('is-looping');
+    btn.setAttribute('aria-label', t('loopStopAria'));
+    questStep('listen');
+    var rates = [1, 0.8, 1], i = 0;
+    function finish() {
+      loop.active = false;
+      btn.classList.remove('is-looping');
+      btn.classList.remove('is-playing');
+      btn.setAttribute('aria-label', t('loop3Aria'));
+      if (loop.btn === btn) loop.btn = null;
+    }
+    function step() {
+      if (loop.token !== my) return;
+      if (i >= rates.length) { finish(); return; }
+      var rate = rates[i++];
+      btn.classList.add('is-playing');
+      var adv = false, fb = null;
+      function next() {
+        if (adv || loop.token !== my) return;
+        adv = true;
+        if (fb) window.clearTimeout(fb);
+        btn.classList.remove('is-playing');
+        var wait = window.setTimeout(function () { if (loop.token === my) step(); }, 280);
+        loop.timers.push(wait);
+      }
+      function ttsStep() {
+        if (adv || loop.token !== my) return;
+        if (!loopSupported()) { next(); return; }
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+        speakRaw(text, rate, 'fr-FR', next);
+        fb = window.setTimeout(next, Math.min(12000, 900 + String(text).length * 230 / rate));
+        loop.timers.push(fb);
+      }
+      if (!playSampleMp3(url, rate, next, ttsStep)) ttsStep();
+    }
+    step();
+  }
   function speakLoop3(text, btn) {
     if (loop.active && loop.btn === btn) { stopLoop(); return; }
     stopLoop(true);
+    var surl = sampleAudioFor(text);
+    if (surl) { speakLoop3Mp3(text, btn, surl); return; }
     if (!loopSupported()) { showToast(t('ttsUnsupported')); return; }
     var my = ++loop.token;
     loop.active = true; loop.btn = btn;
@@ -2991,19 +3274,33 @@
     hf.token++;
     hf.active = false;
     if (hf.timer) { window.clearTimeout(hf.timer); hf.timer = 0; }
+    stopSampleAudio();
     try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
     hfUpdateBar();
     $$('[data-handsfree]').forEach(function (b) { b.classList.remove('is-on'); b.setAttribute('aria-pressed', 'false'); });
   }
-  function hfSpeak(text, rate, lang, token) {
+  function hfSpeakTts(text, rate, lang, token) {
     if (hf.token !== token || !text) return;
     if (!loopSupported()) return;
     try {
+      stopSampleAudio();
       var u = new window.SpeechSynthesisUtterance(String(text));
       u.lang = lang || 'fr-FR'; u.rate = rate; u.pitch = 1;
       applyVoice(u, u.lang);
       window.speechSynthesis.speak(u);
     } catch (e) {}
+  }
+  function hfSpeak(text, rate, lang, token) {
+    if (hf.token !== token || !text) return;
+    if (/^fr/i.test(String(lang || 'fr-FR'))) {
+      var surl = sampleAudioFor(text);
+      if (surl) {
+        try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+        var started = playSampleMp3(surl, rate, null, function () { hfSpeakTts(text, rate, lang, token); });
+        if (started) return;
+      }
+    }
+    hfSpeakTts(text, rate, lang, token);
   }
   function hfStep(token) {
     if (hf.token !== token || !hf.active) return;
@@ -3011,7 +3308,7 @@
     if (!cur) { hfFinish(); return; }
     hfUpdateBar();
     var wait = function (ms, fn) { hf.timer = window.setTimeout(function () { if (hf.token === token && hf.active) fn(); }, ms); };
-    var dur = function (text, rate) { return Math.max(900, Math.min(9000, String(text).length * 55 / rate)); };
+    var dur = function (text, rate) { return Math.max(900, Math.min(9000, String(text).length * 70 / rate)); };
     hfSpeak(cur.en, 1, 'fr-FR', token);
     wait(dur(cur.en, 1) + HF_GAP, function () {
       hfSpeak(cur.mean, 1, cur.meaningLang || 'en-US', token);
@@ -3064,6 +3361,7 @@
     if (!hf.active) return;
     var token = hf.token;
     if (hf.timer) { window.clearTimeout(hf.timer); hf.timer = 0; }
+    stopSampleAudio();
     try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
     hf.idx++;
     hfNext(token);
@@ -3614,6 +3912,14 @@
     speak: speak,
     speakLoop3: speakLoop3,
     stopLoop: stopLoop,
+    sampleAudioFor: sampleAudioFor,
+    sampleAudioMap: SAMPLE_AUDIO_MAP,
+    playSample: function (text, rate) { return speak(text, rate || 1); },
+    _sampleAudioState: function () {
+      return { src: sampleAudioEl ? sampleAudioEl.src : '', paused: sampleAudioEl ? sampleAudioEl.paused : true,
+               currentTime: sampleAudioEl ? sampleAudioEl.currentTime : 0,
+               playbackRate: sampleAudioEl ? sampleAudioEl.playbackRate : 0 };
+    },
     openPro: openPro,
     startQuiz: startQuiz,
     vocabData: vocabData,

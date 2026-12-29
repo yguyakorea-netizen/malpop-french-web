@@ -10,6 +10,7 @@ Checks the smart voice picker (voiceQuality / pickVoice / voiceFor / applyVoice)
   E. wrong language   — only en-US voices → one toast per session, silent fallback (voice = null)
   F. voiceschanged    — async load: empty → voices arrive via voiceschanged → next click picks the smart voice
   G. normal load      — no console/page errors, hero total __HERO_T__, [data-speak] click without errors
+  · since 2026-12-30 SAMPLE texts play audio/sample/*.mp3 first — clicks target the first UNMAPPED [data-speak] (TTS fallback path)
   --live : same A/D/E against https://fr.malpop.com/ + app.js ??voiceQuality proof + evidence screenshot
 """
 import argparse, functools, http.server, json, os, re, socketserver, sys, threading, time
@@ -118,8 +119,11 @@ def ctx_with_fake(b, voices, viewport=(390, 844)):
 
 
 def first_speak_click(pg):
-    pg.wait_for_function("() => Array.from(document.querySelectorAll('[data-speak]')).some(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; })", timeout=8000)
-    okc = pg.evaluate("() => { const el = Array.from(document.querySelectorAll('[data-speak]')).find(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }); if (!el) return false; el.scrollIntoView({ block: 'center' }); el.click(); return true; }")
+    # NOTE: since 2026-12-30 the free SAMPLE cards play native MP3 first (audio/sample/*.mp3).
+    # The smart-voice picker is the TTS fallback path, so this regression clicks the first
+    # visible [data-speak] whose text is NOT in SAMPLE_AUDIO_MAP (e.g. the 2nd example sentence).
+    pg.wait_for_function("() => { if (!window.MalPopFR || !window.MalPopFR.sampleAudioFor) return false; return Array.from(document.querySelectorAll('[data-speak]')).some(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !window.MalPopFR.sampleAudioFor(e.getAttribute('data-speak')); }); }", timeout=8000)
+    okc = pg.evaluate("() => { const el = Array.from(document.querySelectorAll('[data-speak]')).find(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !window.MalPopFR.sampleAudioFor(e.getAttribute('data-speak')); }); if (!el) return false; el.scrollIntoView({ block: 'center' }); el.click(); return true; }")
     pg.wait_for_timeout(200)
     return okc
 

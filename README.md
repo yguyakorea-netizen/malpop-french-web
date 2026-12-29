@@ -20,6 +20,12 @@ Real French one pop at a time — a mobile-first, zero-build static web app for 
 Plus: 🔥 Daily 3-Min Quest + flame calendar (weekly freeze) · 🔁 Review Notebook (SRS 1·3·7·14 days) ·
 🎧 Handsfree listening · 🔍 Global search (**13,000** items) · 🎙️ Pro mic voice search · cream `#FBF5EA` light-only theme.
 
+### 🎧 SAMPLE native MP3s (2026-12-30)
+
+**160 clips** in `audio/sample/*.mp3` (`qa/sample_mp3_manifest.json`) voiced by `speech` **Sulafat** (24 kHz mono 48 kbps · loudnorm −16 LUFS · silence trim 20/60 ms) for the first-exposure SAMPLE cards:
+Sounds 5 groups × (first 2 heads + example) 15 · Vocab 35 categories × first word 35 · Survival 41 situations × first phrase 41 · Patterns 12 levels × first pattern × 2 examples 24 · Vibe 5 sets × 3 temperatures 15 · Rizz 6 SAMPLE lines 6 · Regional 3 regions × (Paris + regional) 6 · Textbook vs Real 4 × 2 = 8 · Glue Words 5 categories × (word + example) 10.
+`app.js` maps the exact card text → MP3 (`SAMPLE_AUDIO_MAP`) and plays `<audio>` first at **1.0x / 0.8x / 0.75x** (`playbackRate`, pitch preserved) on card 🔊, slow 🐢, 3× loop 🔁 and Hands-Free 🎧; unmapped text or a missing/failed clip falls back to the smart-voice Web Speech `fr-FR` TTS (`applyVoice`). QA: `qa/verify_sample_mp3.py` (local / live, 160 MP3 HTTP 200, 9-section `<audio>` clicks, fallback, 13,000 search, Pro lock, overflow 0).
+
 ### 13,000 = 45 + 6,000 + 100 + 100 + 3,000 + 3,000 + 400 + 155 + 200
 
 ## Files
@@ -29,6 +35,9 @@ Plus: 🔥 Daily 3-Min Quest + flame calendar (weekly freeze) · 🔁 Review Not
 - lazy extension packs (never on initial load): `data-vocab-ext.js` (4,500) + `data-vocab-ext2.js` (1,000) → 6,000 · `data-patterns-ext.js` (2,700) · `data-survival-ext.js` (1,760) + `data-survival-ext2.js` (1,000) → 3,000 · `data-regional-ext.js` (300) · `data-connectors-ext.js` (100) · `data-vibe-ext.js` (50) · `data-rizz-ext.js` (70) · `data-textbook-ext.js` (95)
 - `assets/` — 3D French-flag Malpopi (WebP 256/512/mascot), favicons, PWA icons, `og-card.png` (1200×630 · 13,000 · v2.0 · `?v=13000`)
 - `privacy.html` (10 UI languages) · `manifest.json` · `capacitor.config.json` (`com.onvia.malpopfrench`) · `CNAME` (`fr.malpop.com`) · `robots.txt` · `sitemap.xml`
+- `audio/sample/*.mp3` · `qa/sample_mp3_manifest.json` — 160 SAMPLE native French MP3s (Sulafat · 24 kHz mono 48 kbps · −16 LUFS) + manifest
+- `qa/verify_sample_mp3.py` — **SAMPLE MP3 QA** — 160 MP3 HTTP 200 · 9-section `<audio>` playback · 1.0x/0.8x/0.75x · 3× loop · Hands-Free · TTS fallback · 13,000 search · Pro lock · overflow 0 (proof → `downloads/fr-sample-mp3-live-2026-12-30.png`)
+- `qa/verify_smart_voice.py` — smart voice picker QA (20/20 · clicks the first unmapped `[data-speak]` since SAMPLE texts play MP3-first)
 - `qa/verify_13000.py` — self-contained Playwright QA for v2.0 · 13,000 (390×844 + 1280×900, 13,000-item integrity, 10-language translations, lazy loading, Pro lock on the new packs, live check)
 - `qa/verify_v2.py` — previous milestone QA (archived, superseded by `verify_13000.py`)
 - `qa/verify_site.py` — v1.0 QA archived (kept for reference)
@@ -37,6 +46,9 @@ Plus: 🔥 Daily 3-Min Quest + flame calendar (weekly freeze) · 🔁 Review Not
 
 ```bash
 python3 -m http.server 8789            # http://127.0.0.1:8789/
+python3 qa/verify_sample_mp3.py --local      # SAMPLE MP3 160 + 9-section <audio> + fallback + regression
+python3 qa/verify_sample_mp3.py              # same against https://fr.malpop.com/ + live proof screenshot
+python3 qa/verify_smart_voice.py             # smart voice picker 20/20 (TTS fallback path)
 python3 qa/verify_13000.py             # v2.0 · 13,000 QA → qa/out/report-13000.txt
 python3 qa/verify_13000.py --live      # live QA → qa/out/report-live-13000.txt
 ```
