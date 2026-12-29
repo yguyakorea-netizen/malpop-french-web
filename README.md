@@ -30,7 +30,7 @@ Plus: 🔥 Daily 3-Min Quest + flame calendar (weekly freeze) · 🔁 Review Not
 - `assets/` — 3D French-flag Malpopi (WebP 256/512/mascot), favicons, PWA icons, `og-card.png` (1200×630 · 13,000 · v2.0 · `?v=13000`)
 - `privacy.html` (10 UI languages) · `manifest.json` · `capacitor.config.json` (`com.onvia.malpopfrench`) · `CNAME` (`fr.malpop.com`) · `robots.txt` · `sitemap.xml`
 - `qa/verify_13000.py` — self-contained Playwright QA for v2.0 · 13,000 (390×844 + 1280×900, 13,000-item integrity, 10-language translations, lazy loading, Pro lock on the new packs, live check)
-- `qa/verify_v2.py` — 11,000-item QA kept as the previous milestone record
+- `qa/verify_v2.py` — previous milestone QA (archived, superseded by `verify_13000.py`)
 - `qa/verify_site.py` — v1.0 QA archived (kept for reference)
 
 ## Local run & QA
