@@ -234,8 +234,8 @@ def main():
             mascot: (document.querySelector('.mascot img') || {}).getAttribute('src') || '',
         })''')
         check('Canonical → https://fr.malpop.com/', seo['canonical'] == 'https://fr.malpop.com/', seo['canonical'])
-        check('OG + Twitter tags use fr.malpop.com + og-card.png', seo['ogImg'] == 'https://fr.malpop.com/assets/og-card.png'
-              and seo['twImg'] == 'https://fr.malpop.com/assets/og-card.png' and seo['twCard'] == 'summary_large_image', seo['ogImg'])
+        check('OG + Twitter tags use fr.malpop.com + og-card.png', seo['ogImg'] == 'https://fr.malpop.com/assets/og-card.png?v=11000'
+              and seo['twImg'] == 'https://fr.malpop.com/assets/og-card.png?v=11000' and seo['twCard'] == 'summary_large_image', seo['ogImg'])
         check('Meta description + OG description carry the v1.0 counts (45 · 500 · 300 · 240 · 100 · 60 · 50 · 30 · Review Notebook · 112)',
               all(x in seo['desc'] for x in ['45', '500', '300', '240', '100', '60', '50', '30', 'Review Notebook', '112'])
               and all(x in seo['ogDesc'] for x in ['45', '500', '300', '240', '100', '60', '50', '30', 'SRS']), seo['desc'][:80])
