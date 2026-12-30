@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""MalPop French — SAMPLE native MP3s (190 clips · audio/sample/*.mp3) QA.
+"""MalPop French — SAMPLE native MP3s (390 clips · audio/sample/*.mp3) QA.
 
 Runs on https://fr.malpop.com/ or --local (working copy):
-  · 190 sample MP3 HTTP 200 (byte size matches qa/sample_mp3_manifest.json)
-  · app.js SAMPLE_AUDIO_MAP == manifest (190 texts → files, 0 missing) · index.html cache-bust v=20261230glue
+  · 390 sample MP3 HTTP 200 (byte size matches qa/sample_mp3_manifest.json) — 190 first-exposure + 200 core-200 (Survival 100 · Patterns 100)
+  · app.js SAMPLE_AUDIO_MAP == manifest (390 texts → files, 0 missing) · index.html cache-bust v=20261230core
   · UI click across all 9 sections → <audio> MP3 src + playbackRate 1.0x / 0.8x / 0.75x (pitch preserved)
   · 3× loop on a mapped SAMPLE line → 3 plays at 1.0x → 0.8x → 1.0x from the same MP3
   · Hands-Free mapped French line → <audio> MP3 first
@@ -23,7 +23,7 @@ OUTDIR = os.path.join(HERE, 'out')
 SHOTS = os.path.join(OUTDIR, 'sample-mp3')
 MANIFEST = os.path.join(HERE, 'sample_mp3_manifest.json')
 DEFAULT_OUT = '/workspace/downloads/fr-sample-mp3-live-2026-12-30.png'
-VER = '20261230glue'
+VER = '20261230core'
 
 results = []
 
@@ -393,8 +393,8 @@ def main():
             font_b = ImageFont.truetype(fp, 24)
             font_s = ImageFont.truetype(fp, 14)
             font_d = ImageFont.truetype(fp, 15)
-            dr.text((margin, 16), 'MalPop French · fr.malpop.com · SAMPLE native MP3 190 (Sulafat · 24 kHz mono 48 kbps · -16 LUFS · trim 20/60 ms)', font=font_b, fill=(251, 245, 234))
-            dr.text((margin, 50), '2026-12-30 · HTTP 200 190/190 · <audio> MP3 on 9 sections · 3x loop 1.0x/0.8x/1.0x · Hands-Free MP3 · 16,000 search · Pro lock · 0 errors · 0 overflow', font=font_s, fill=(255, 196, 120))
+            dr.text((margin, 16), 'MalPop French · fr.malpop.com · SAMPLE native MP3 390 (Sulafat · 24 kHz mono 48 kbps · -16 LUFS · trim 20/60 ms)', font=font_b, fill=(251, 245, 234))
+            dr.text((margin, 50), '2026-12-30 · HTTP 200 390/390 · <audio> MP3 on 9 sections · 3x loop 1.0x/0.8x/1.0x · Hands-Free MP3 · 16,000 search · Pro lock · 0 errors · 0 overflow', font=font_s, fill=(255, 196, 120))
 
             def panel(im, x, y, cap):
                 dr.rectangle([x, y, x + im.width, y + 24], fill=(255, 140, 66))
@@ -409,7 +409,7 @@ def main():
             y_note = y_d2 + 26 + desk_h + 22
             if y_note < Htot - 120:
                 notes = [
-                    'Coverage (190 clips, 1.55 MB): Sounds 15 · Vocab 35 · Survival 41 · Patterns 24 · Vibe 15 · Rizz 6',
+                    'Coverage (390 clips, 3.50 MB): Sounds 15 · Vocab 35 · Survival 141 · Patterns 124 · Vibe 15 · Rizz 6',
                     'Regional 6 · Textbook vs Real 8 · Glue Words 40 — first-exposure SAMPLE cards',
                     'QA: qa/verify_sample_mp3.py PASS · qa/verify_smart_voice.py 20/20 PASS · qa/verify_16000.py PASS',
                     'Fallback: unmapped text / missing MP3 → smart-voice speechSynthesis fr-FR · pitch preserved via preservesPitch',

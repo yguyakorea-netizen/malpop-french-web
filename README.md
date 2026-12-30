@@ -22,9 +22,10 @@ Plus: 🔥 Daily 3-Min Quest + flame calendar (weekly freeze) · 🔁 Review Not
 
 ### 🎧 SAMPLE native MP3s (2026-12-30)
 
-**160 clips** in `audio/sample/*.mp3` (`qa/sample_mp3_manifest.json`) voiced by `speech` **Sulafat** (24 kHz mono 48 kbps · loudnorm −16 LUFS · silence trim 20/60 ms) for the first-exposure SAMPLE cards of the 11,000/13,000 build:
+**390 clips** in `audio/sample/*.mp3` (`qa/sample_mp3_manifest.json`) voiced by `speech` **Sulafat** (24 kHz mono 48 kbps · loudnorm −16 LUFS · silence trim 20/60 ms): **190 first-exposure SAMPLE clips** (Sounds 5 groups × (first 2 heads + example) 15 · Vocab 35 categories × first word 35 · Survival 41 situations × first phrase 41 · Patterns 12 levels × first pattern × 2 examples 24 · Vibe 5 sets × 3 temperatures 15 · Rizz 6 SAMPLE lines 6 · Regional 3 regions × (Paris + regional) 6 · Textbook vs Real 4 × 2 8 · Glue Words 20 × (word + example) 40) + **200 core-200 clips (2026-12-30)**: Survival +100 (all 51 situations × 2 front SAMPLE phrases — 41 legacy situations #02–#03 + 10 new ext3 situations business · vet · spa · wedding · church · moving · garage · dentist · optician · sns #001–#002; 49 situations have 3 clips incl. legacy #01, optician & sns have 2) · Patterns +100 (all 19 levels × front SAMPLE patterns: 12 existing levels #02–#04, 7 new ext2 levels bn · ho · pa · sp · na · ed · de from #001 → 52 patterns / 100 examples; duplicate and already-mapped example texts skipped, e.g. pt-wo-002 ex2 · pt-ph-003 ex1 · pt-sh-002 ex1 · pt-sh-003 ex1).
+Old 160-clip coverage note (superseded):
 Sounds 5 groups × (first 2 heads + example) 15 · Vocab 35 categories × first word 35 · Survival 41 situations × first phrase 41 · Patterns 12 levels × first pattern × 2 examples 24 · Vibe 5 sets × 3 temperatures 15 · Rizz 6 SAMPLE lines 6 · Regional 3 regions × (Paris + regional) 6 · Textbook vs Real 4 × 2 = 8 · Glue Words 5 categories × (word + example) 10.
-`app.js` maps the exact card text → MP3 (`SAMPLE_AUDIO_MAP`) and plays `<audio>` first at **1.0x / 0.8x / 0.75x** (`playbackRate`, pitch preserved) on card 🔊, slow 🐢, 3× loop 🔁 and Hands-Free 🎧; unmapped text (including the 16k extension cards) or a missing/failed clip falls back to the smart-voice Web Speech `fr-FR` TTS (`applyVoice`). QA: `qa/verify_sample_mp3.py` (local / live, 160 MP3 HTTP 200, 9-section `<audio>` clicks, fallback, 16,000 search, Pro lock, overflow 0).
+`app.js` maps the exact card text → MP3 (`SAMPLE_AUDIO_MAP`) and plays `<audio>` first at **1.0x / 0.8x / 0.75x** (`playbackRate`, pitch preserved) on card 🔊, slow 🐢, 3× loop 🔁 and Hands-Free 🎧; unmapped text (including the 16k extension cards) or a missing/failed clip falls back to the smart-voice Web Speech `fr-FR` TTS (`applyVoice`). QA: `qa/verify_sample_mp3.py` (local / live, 390 MP3 HTTP 200, 9-section `<audio>` clicks, fallback, 16,000 search, Pro lock, overflow 0) · `qa/verify_core200.py` (local / live, +200 core clips).
 
 ### 16,000 = 45 + 6,600 + 100 + 100 + 4,400 + 4,000 + 400 + 155 + 200
 
@@ -35,9 +36,10 @@ Sounds 5 groups × (first 2 heads + example) 15 · Vocab 35 categories × first 
 - lazy extension packs (never on initial load): `data-vocab-ext.js` (4,500) + `data-vocab-ext2.js` (1,000) + `data-vocab-ext3.js` (600) → 6,600 · `data-patterns-ext.js` (2,700) + `data-patterns-ext2.js` (1,400) → 4,400 · `data-survival-ext.js` (1,760) + `data-survival-ext2.js` (1,000) + `data-survival-ext3.js` (1,000) → 4,000 · `data-regional-ext.js` (300) · `data-connectors-ext.js` (100) · `data-vibe-ext.js` (50) · `data-rizz-ext.js` (70) · `data-textbook-ext.js` (95)
 - `assets/` — 3D French-flag Malpopi (WebP 256/512/mascot), favicons, PWA icons, `og-card.png` (1200×630 · 16,000 · v2.1 · `?v=16000`)
 - `privacy.html` (10 UI languages) · `manifest.json` · `capacitor.config.json` (`com.onvia.malpopfrench`) · `CNAME` (`fr.malpop.com`) · `robots.txt` · `sitemap.xml`
-- `audio/sample/*.mp3` · `qa/sample_mp3_manifest.json` — 160 SAMPLE native French MP3s (Sulafat · 24 kHz mono 48 kbps · −16 LUFS) + manifest
-- `qa/verify_16000.py` — **v2.1 · 16,000 QA** — data integrity (41 vocab categories · 19 pattern levels · 51 situations · 10-language meanings · 0 duplicates · 0 banned), lazy loading, Pro lock, 160 MP3 HTTP 200, smart-voice regression, 10-language overflow, console 0, live check + proof screenshot `downloads/malpop-fr-16k-live-2026-12-30.png`
-- `qa/verify_sample_mp3.py` — **SAMPLE MP3 QA** — 160 MP3 HTTP 200 · 9-section `<audio>` playback · 1.0x/0.8x/0.75x · 3× loop · Hands-Free · TTS fallback · 16,000 search · Pro lock · overflow 0 (proof → `downloads/fr-sample-mp3-live-2026-12-30.png`)
+- `audio/sample/*.mp3` · `qa/sample_mp3_manifest.json` — 390 SAMPLE native French MP3s (190 first-exposure + 200 core-200 · Sulafat · 24 kHz mono 48 kbps · −16 LUFS) + manifest
+- `qa/verify_16000.py` — **v2.1 · 16,000 QA** — data integrity (41 vocab categories · 19 pattern levels · 51 situations · 10-language meanings · 0 duplicates · 0 banned), lazy loading, Pro lock, 390 MP3 HTTP 200, smart-voice regression, 10-language overflow, console 0, live check + proof screenshot `downloads/malpop-fr-16k-live-2026-12-30.png`
+- `qa/verify_core200.py` — **+200 core MP3 QA** — Survival +100 · Patterns +100 → 390 clips HTTP 200 · new Survival/Patterns `<audio>` 1.0x/0.8x/3× loop · ext3 business & optician · ext2 bn level · legacy shared-key mp3 kept · Pro lock · 16,000 data · overflow 0 (proof → `downloads/fr-core200-mp3-live-2026-12-30.png`)
+- `qa/verify_sample_mp3.py` — **SAMPLE MP3 QA** — 390 MP3 HTTP 200 · 9-section `<audio>` playback · 1.0x/0.8x/0.75x · 3× loop · Hands-Free · TTS fallback · 16,000 search · Pro lock · overflow 0 (proof → `downloads/fr-sample-mp3-live-2026-12-30.png`)
 - `qa/verify_smart_voice.py` — smart voice picker QA (20/20 · clicks the first unmapped `[data-speak]` since SAMPLE texts play MP3-first)
 - `qa/verify_13000.py` — previous milestone QA (archived, superseded by `verify_16000.py`)
 - `qa/verify_v2.py` · `qa/verify_site.py` — earlier milestones (archived, kept for reference)
@@ -48,7 +50,8 @@ Sounds 5 groups × (first 2 heads + example) 15 · Vocab 35 categories × first 
 python3 -m http.server 8789            # http://127.0.0.1:8789/
 python3 qa/verify_16000.py             # v2.1 · 16,000 QA → qa/out/report-16000.txt
 python3 qa/verify_16000.py --live      # live QA → qa/out/report-live-16000.txt + proof PNG
-python3 qa/verify_sample_mp3.py --local      # SAMPLE MP3 160 + 9-section <audio> + fallback + regression
+python3 qa/verify_core200.py                # +200 core MP3 (Survival 100 · Patterns 100 → 390) QA
+python3 qa/verify_sample_mp3.py --local      # SAMPLE MP3 390 + 9-section <audio> + fallback + regression
 python3 qa/verify_smart_voice.py             # smart voice picker 20/20 (TTS fallback path)
 ```
 

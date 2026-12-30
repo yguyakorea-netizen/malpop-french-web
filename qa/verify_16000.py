@@ -9,7 +9,7 @@ Covers
   • 13 lazy packs: extension packs load only on tab / search (never on first paint)
   • New 16k packs: Vocab 41 categories (data-vocab-ext3.js) · Survival 51 situations (data-survival-ext3.js) ·
     Patterns 19 levels (data-patterns-ext2.js) — Pro lock on the new categories
-  • SAMPLE MP3 regression: 190 clips HTTP 200 (bytes = manifest) · SAMPLE_AUDIO_MAP 190 keys · MP3-first playback
+  • SAMPLE MP3 regression: 390 clips HTTP 200 (bytes = manifest) · SAMPLE_AUDIO_MAP 390 keys · MP3-first playback
   • Smart voice regression: exact fr-FR Natural voice wins · no voice → ttsNoVoice toast once per session
   • 10 UI languages: mobile overflow 0 · hero shows 16,000 in every language · no untranslated placeholders
   • Local Playwright: console errors 0 · page errors 0 · failed requests 0 · broken images 0
@@ -23,7 +23,7 @@ OUTDIR = os.path.join(HERE, 'out')
 SHOTS = os.path.join(OUTDIR, 'shots-16k')
 MANIFEST = os.path.join(HERE, 'sample_mp3_manifest.json')
 LIVE_SHOT = '/workspace/downloads/malpop-fr-16k-live-2026-12-30.png'
-VER = '20261230glue'
+VER = '20261230core'
 BANNED = re.compile(r'(?i)(?<!tax-)(?<!hands-)\bfree\b|무료|gratis|grátis|gratuit|kostenlos|gratuito|miễn phí|ฟรี|percuma|無料|免費|免费')
 BRANDS = re.compile(r'(?i)duolingo|hellotalk|lingodeer|teuida|babbel|rosetta\s*stone|memrise|cake\s*speak')
 
@@ -281,7 +281,7 @@ def run(live=False, report_name='report-16000.txt'):
             check('Vocab meanings in 10 languages: 0 empty, ja/ko/zh/th script present (Japanese English left = 0)', tr['empty'] == 0 and tr['latinInJa'] == 0 and sum(tr['badScript'].values()) == 0, tr)
             check('Glue Words easy-meaning in 9 languages: 0 empty, script ok', tr['glueEmpty'] == 0 and tr['glueBad'] == 0)
             check('Banned claim words & third-party brands = 0 across all 16,000 items', d['bannedHits'] == 0 and d['brandHits'] == 0, {'banned': d['bannedHits'], 'brands': d['brandHits']})
-            check('SAMPLE_AUDIO_MAP intact — 190 keys after 16k packs load', d['sampleKeys'] == 190, d['sampleKeys'])
+            check('SAMPLE_AUDIO_MAP intact — 390 keys after 16k packs load', d['sampleKeys'] == 390, d['sampleKeys'])
 
             # ── search hits from the NEW 16k packs ──
             page.locator('#gSearchInput').fill('surclassement')
@@ -434,7 +434,7 @@ def run(live=False, report_name='report-16000.txt'):
             check('Zero page errors', len(page_errors) == 0, page_errors[:3])
             check('Zero failed requests', len(failed_requests) == 0, failed_requests[:3])
 
-            # ── HTTP: 190 sample MP3 reachable (manifest bytes) ──
+            # ── HTTP: 390 sample MP3 reachable (manifest bytes) ──
             bad_http = []
             for c in clips:
                 try:
@@ -444,7 +444,7 @@ def run(live=False, report_name='report-16000.txt'):
                         bad_http.append((c['file'], r.status, len(body), c['bytes']))
                 except Exception as e:  # noqa: BLE001
                     bad_http.append((c['file'], str(e)[:60]))
-            check('SAMPLE MP3 190 → HTTP 200 · byte size = manifest', len(bad_http) == 0, bad_http[:4])
+            check('SAMPLE MP3 390 → HTTP 200 · byte size = manifest', len(bad_http) == 0, bad_http[:4])
             ctx.close()
 
             # ── smart voice regression (fake TTS) ──
@@ -510,7 +510,7 @@ def run(live=False, report_name='report-16000.txt'):
                     f_b = ImageFont.truetype(fp, 25)
                     f_s = ImageFont.truetype(fp, 14)
                     dr.text((margin, 14), 'MalPop French · fr.malpop.com · v2.1 · 16,000 items (Vocab 6,600 · Patterns 4,400 · Survival 4,000)', font=f_b, fill=(251, 245, 234))
-                    dr.text((margin, 50), '2026-12-30 LIVE QA · +600 vocab / +1,000 survival / +1,400 patterns over 13,000 · 190 SAMPLE MP3 HTTP 200 · smart voice · Pro lock · 10-language overflow 0 · console 0', font=f_s, fill=(255, 196, 120))
+                    dr.text((margin, 50), '2026-12-30 LIVE QA · +600 vocab / +1,000 survival / +1,400 patterns over 13,000 · 390 SAMPLE MP3 HTTP 200 · smart voice · Pro lock · 10-language overflow 0 · console 0', font=f_s, fill=(255, 196, 120))
                     dr.text((margin, 70), 'fr.malpop.com · evidence: homepage hero · global search 16,000 · new packs (Vocab 6,600 / Patterns 4,400 / Survival 4,000) · mobile search 16,000', font=f_s, fill=(200, 210, 225))
                     for idx, (path, cap) in enumerate(panels):
                         if not path or not os.path.exists(path):
