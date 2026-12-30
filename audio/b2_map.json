@@ -898,7 +898,7 @@
 "sv-sports-23",
 "sv-nightlife-23",
 "sv-post-23",
-"sv-rent-23",
+"sv-rent-32",
 "sv-salon-23",
 "sv-admin-23",
 "sv-delivery-23",
@@ -4222,7 +4222,6 @@
 "Où est le court de tennis ?": "sv-sports-23",
 "Qu'est-ce que c'est, le plat du jour ?": "sv-nightlife-23",
 "J'ai changé d'adresse, comment faire suivre mon courrier ?": "sv-post-23",
-"Faut-il un garant ?": "sv-rent-23",
 "Quelle couleur me conseillez-vous ?": "sv-salon-23",
 "Je n'ai pas reçu ma carte vitale.": "sv-admin-23",
 "Le livreur a appelé mais je n'ai pas répondu.": "sv-delivery-23",
@@ -5089,7 +5088,8 @@
 "Près d'ici, il y a un hôtel ?": "pt-t-56-ex1",
 "Près d'ici, il y a un marché ?": "pt-t-56-ex2",
 "Je vous repasse dans dix minutes.": "pt-p-45-ex1",
-"Je vous repasse cet après-midi.": "pt-p-45-ex2"
+"Je vous repasse cet après-midi.": "pt-p-45-ex2",
+"Quand est-ce que le bail commence ?": "sv-rent-32"
 },
 "rizz": [
 "rz-cute-11",
@@ -5176,7 +5176,8 @@
 "patterns_polite": "pt-p-32 … pt-p-45",
 "patterns_qu": "pt-qu-038 … pt-qu-051",
 "patterns_de": "pt-de-045 … pt-de-072",
-"survival": "sv-airport-22 … sv3-spa-030"
+"survival": "sv-airport-22 … sv3-spa-030",
+"swapped": "sv-rent-23 → sv-rent-32 (Denise ASR defect)"
 }
 }
 }
