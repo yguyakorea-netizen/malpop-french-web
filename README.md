@@ -27,13 +27,19 @@ Old 160-clip coverage note (superseded):
 Sounds 5 groups × (first 2 heads + example) 15 · Vocab 35 categories × first word 35 · Survival 41 situations × first phrase 41 · Patterns 12 levels × first pattern × 2 examples 24 · Vibe 5 sets × 3 temperatures 15 · Rizz 6 SAMPLE lines 6 · Regional 3 regions × (Paris + regional) 6 · Textbook vs Real 4 × 2 = 8 · Glue Words 5 categories × (word + example) 10.
 `app.js` maps the exact card text → MP3 (`SAMPLE_AUDIO_MAP`) and plays `<audio>` first at **1.0x / 0.8x / 0.75x** (`playbackRate`, pitch preserved) on card 🔊, slow 🐢, 3× loop 🔁 and Hands-Free 🎧; unmapped text (including the 16k extension cards) or a missing/failed clip falls back to the smart-voice Web Speech `fr-FR` TTS (`applyVoice`). QA: `qa/verify_sample_mp3.py` (local / live, 390 MP3 HTTP 200, 9-section `<audio>` clicks, fallback, 16,000 search, Pro lock, overflow 0) · `qa/verify_core200.py` (local / live, +200 core clips).
 
-### ☁️ Backblaze B2 PRO MP3s (+500 · 2026-12-30 → 390 local + 500 B2 = **890 clips**)
+### ☁️ Backblaze B2 PRO MP3s (1호기 +500 · 2호기 +1,000 · 2026-12-30 → 390 local + 1,500 B2 = **1,890 clips**)
 
-**500 PRO clips** streamed from the public Backblaze B2 bucket `malpop-audio` → **`french/audio/b2/<id>.mp3`** (CORS + Range, `Content-Type: audio/mpeg`) — **0 new MP3 files in the repo**. Voiced by `edge-tts` **`fr-FR-DeniseNeural`** (24 kHz mono 48 kbps · loudnorm −16 LUFS · silence trim 20/60 ms).
+**1,500 PRO clips** (1호기 500 + 2호기 1,000) streamed from the public Backblaze B2 bucket `malpop-audio` → **`french/audio/b2/<id>.mp3`** (CORS + Range, `Content-Type: audio/mpeg`) — **0 new MP3 files in the repo**. Voiced by `edge-tts` **`fr-FR-DeniseNeural`** (24 kHz mono 48 kbps · loudnorm −16 LUFS · silence trim 20/60 ms).
 - **Survival 250** — PRO phrases with no MP3 yet, per-category round-robin over all **51 situations** (site order: 9 base → 22 ext → 10 ext2 → 10 ext3): every situation gets its next 4–5 PRO phrases (`sv-airport-07` 「Combien de bagages puis-je enregistrer ?」 … `sv3-church-010` 「Où se trouvent les fonts baptismaux ?」).
 - **Patterns 250** — **125 complete PRO patterns × both examples** from the front PRO run of all 19 levels, round-robin (PRO starts right after the 10 SAMPLE patterns of each level): beginner `pt-b-11…17` · travel `pt-t-11…17` · polite `pt-p-11…17` · qu/op/st/so/wo/em/sh/he `pt-*-011…017` · ph/bn/ho/pa/sp/na/ed/de `pt-*-011…021` (`pt-b-11-ex1` 「Il n'y a pas de pain.」 … `pt-he-017-ex2` 「J'ai le nez bouché.」). Patterns whose example text is already mapped or repeats an earlier clip are skipped — a pair is never split (37 such patterns, e.g. `pt-bn-016…020` permutations).
-- `app.js` adds `B2_AUDIO_BASE` / `B2_AUDIO_DIR` / `B2_AUDIO_MAP` (500 keys) / `b2AudioFor()`; `sampleAudioFor()` = **repo-local `audio/sample/<id>.mp3` first → B2 stream → null (smart fr-FR TTS)**. Mirror: `audio/b2_map.json` (500 keys · prefix `french/` · voice `fr-FR-DeniseNeural`). `index.html` → `app.js?v=20261230b2pro500`.
+- `app.js` adds `B2_AUDIO_BASE` / `B2_AUDIO_DIR` / `B2_AUDIO_MAP` (**1,500 keys** = 1호기 500 + 2호기 1,000) / `b2AudioFor()`; `sampleAudioFor()` = **repo-local `audio/sample/<id>.mp3` first → B2 stream → null (smart fr-FR TTS)**. Mirror: `audio/b2_map.json` (**1,500 keys** · prefix `french/` · voice `fr-FR-DeniseNeural`) · `index.html` → `app.js?v=20261230b2pro1500`.
 - QA: `qa/verify_b2pro500.py` (B2 URLs intercepted in the browser → 0 Class B; repo/http/js/ui/layout/kept checks). ASR: faster-whisper small (`fr`) on 150 sampled clips → 149/150 ≥0.75 (median 1.000), the 1 flag (`sv-clothes-07` short phrase) verified exact with a French prompt.
+
+**2호기 +1,000 · 2026-12-30 · `B2_AUDIO_MAP` 500 → 1,500** — continues exactly where 1호기 stopped (0 duplicates vs the 890 spoken keys):
+- **Survival +500** — same per-category round-robin over all **51 situations**, next 9–10 PRO phrases each (`sv-airport-12` 「J'ai un ordinateur dans mon sac.」 … `sv3-business-020` 「Vous voulez dire que le délai est trop court ?」).
+- **Patterns +500** — **250 complete PRO patterns × both examples**, 19-level round-robin continuing from 1호기 (beginner `pt-b-18…31` · travel `pt-t-18…33` · polite `pt-p-18…31` · qu/op/st/so/wo/em/sh/he `pt-*-019…034` · ph/bn/ho/pa/sp/na/ed/de `pt-*-017…044`); 85 patterns skipped (example text already voiced or repeated) — a pair is never split.
+- **Denise speech defects found by ASR** (not shipped): `pt-qu-018-ex1` 「Quand part le train ?」 · `pt-he-033-ex2` 「J'ai une plaie.」 · `sv-sights-12` 「La visite est-elle guidée ?」 — every Denise variant garbled them (plain/prompted ASR failed; Henri/Remy read them 1.000) → those pairs/card skipped and replaced by `sv-sights-23` · `pt-qu-035-ex1/2` · `pt-he-034-ex1/2`. 51 situations · 19 levels · 1,000 clips.
+- QA: `qa/verify_b2pro1500.py` (28/28 LOCAL · B2 URLs intercepted → 0 Class B). ASR: faster-whisper small (`fr`) on **150 sampled clips → 143/150 ≥0.75** (median 1.000; 7 flags all re-transcribed exactly with a source-text prompt = whisper mishearing) · full 1,000-clip scan: 974/1,000 ≥0.75, all 35 flags prompt-verified · B2 ListObjectsV2: prefix `french/audio/b2/` = 1,500 objects / 14,438,160 B.
 
 ### 16,000 = 45 + 6,600 + 100 + 100 + 4,400 + 4,000 + 400 + 155 + 200
 
@@ -45,8 +51,9 @@ Sounds 5 groups × (first 2 heads + example) 15 · Vocab 35 categories × first 
 - `assets/` — 3D French-flag Malpopi (WebP 256/512/mascot), favicons, PWA icons, `og-card.png` (1200×630 · 16,000 · v2.1 · `?v=16000`)
 - `privacy.html` (10 UI languages) · `manifest.json` · `capacitor.config.json` (`com.onvia.malpopfrench`) · `CNAME` (`fr.malpop.com`) · `robots.txt` · `sitemap.xml`
 - `audio/sample/*.mp3` · `qa/sample_mp3_manifest.json` — 390 SAMPLE native French MP3s (190 first-exposure + 200 core-200 · Sulafat · 24 kHz mono 48 kbps · −16 LUFS) + manifest
-- `audio/b2_map.json` — 500-key mirror of `B2_AUDIO_MAP` → Backblaze B2 `french/audio/b2/<id>.mp3` (Survival 250 · Patterns 250 · fr-FR-DeniseNeural · edge-tts)
+- `audio/b2_map.json` — 1,500-key mirror of `B2_AUDIO_MAP` → Backblaze B2 `french/audio/b2/<id>.mp3` (Survival 750 · Patterns 750 · fr-FR-DeniseNeural · edge-tts · 1호기 500 + 2호기 1,000)
 - `qa/verify_b2pro500.py` — **☁️ B2 PRO MP3 QA** — 390 local MP3 untouched · B2_AUDIO_MAP 500 keys · b2_map.json mirror · local-first → B2 → TTS · Pro unlock sv-airport-07/08 (1.0x/0.8x/3× loop) · Patterns pt-b-11 · pt-t-11 → B2 · 16,000 kept · overflow 0 (proof → `downloads/fr-b2-500-live-2026-12-30.png`)
+- `qa/verify_b2pro1500.py` — **☁️ B2 PRO MP3 QA · 2호기** — 390 local MP3 untouched · B2_AUDIO_MAP 1,500 keys · b2_map.json 1,500 mirror · 1호기 anchors kept + 2호기 anchors → B2 · guest lock sv-airport-12 · local-first → B2 → TTS · 16,000 kept · overflow 0
 - `qa/verify_16000.py` — **v2.1 · 16,000 QA** — data integrity (41 vocab categories · 19 pattern levels · 51 situations · 10-language meanings · 0 duplicates · 0 banned), lazy loading, Pro lock, 390 MP3 HTTP 200, smart-voice regression, 10-language overflow, console 0, live check + proof screenshot `downloads/malpop-fr-16k-live-2026-12-30.png`
 - `qa/verify_core200.py` — **+200 core MP3 QA** — Survival +100 · Patterns +100 → 390 clips HTTP 200 · new Survival/Patterns `<audio>` 1.0x/0.8x/3× loop · ext3 business & optician · ext2 bn level · legacy shared-key mp3 kept · Pro lock · 16,000 data · overflow 0 (proof → `downloads/fr-core200-mp3-live-2026-12-30.png`)
 - `qa/verify_sample_mp3.py` — **SAMPLE MP3 QA** — 390 MP3 HTTP 200 · 9-section `<audio>` playback · 1.0x/0.8x/0.75x · 3× loop · Hands-Free · TTS fallback · 16,000 search · Pro lock · overflow 0 (proof → `downloads/fr-sample-mp3-live-2026-12-30.png`)
@@ -63,7 +70,8 @@ python3 qa/verify_16000.py --live      # live QA → qa/out/report-live-16000.tx
 python3 qa/verify_core200.py                # +200 core MP3 (Survival 100 · Patterns 100 → 390) QA
 python3 qa/verify_sample_mp3.py --local      # SAMPLE MP3 390 + 9-section <audio> + fallback + regression
 python3 qa/verify_smart_voice.py             # smart voice picker 20/20 (TTS fallback path)
-python3 qa/verify_b2pro500.py                 # ☁️ B2 PRO 500 (french/audio/b2/) QA — B2 intercepted (0 Class B)
+python3 qa/verify_b2pro500.py                 # ☁️ B2 PRO 500 (french/audio/b2/) QA — 1호기 history (B2 intercepted)
+python3 qa/verify_b2pro1500.py                # ☁️ B2 PRO 1,500 (french/audio/b2/) QA · 2호기 — B2 intercepted (0 Class B)
 ```
 
 Deploy target: GitHub Pages + custom domain `fr.malpop.com` (CNAME included).
