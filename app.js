@@ -1,6 +1,6 @@
 /* MalPop French v2.1 — app logic (16,000 items: +600 vocab · +1,000 survival · +1,400 patterns over 13,000)
    Pure vanilla JS. No external requests, no CDN (Web Speech API only).
-   Data files: data-pron.js (45) · data-vocab.js (500 · 10 categories) · data-vibe.js (50) · data-rizz.js (30) ·
+   Data files: data-pron.js (45) · data-vocab.js (500 · 10 categories) · data-vibe.js (50) + lazy data-vibe-ext.js (+50 → 100) · data-rizz.js (30) + data-rizz-ext.js (+70 → 100) ·
    data-patterns.js (300 = 3 levels × 100 · 600 examples) · data-survival.js (240, 9 situations + Klook affiliate banner) ·
    data-regional.js (100, Paris vs Québec · Belgium · South) · data-textbook.js (60) · data-connectors-100.js lazy (100) ·
    v2.1 lazy packs: data-vocab-ext3.js (+600 · 6 new categories × 100 → 6,600 · 41 categories) ·
@@ -3561,7 +3561,7 @@
     }
   }
 
-  /* ═══════════════ VIBE SLIDER (50) + RIZZ (30) ═══════════════ */
+  /* ═══════════════ VIBE SLIDER (100) + RIZZ (100) ═══════════════ */
   function vbFiltered() {
     var items = vibeData().items;
     if (state.vibeCat === 'all') return items;
@@ -3782,7 +3782,7 @@
        "flame freeze" (1 per week, refilled every Monday); otherwise the streak simply starts again — no punishment, no energy.
      · Review Notebook: localStorage malpop_fr_srs_v1 {items:{id:{box,due,wrong,right,seen,ko,rom,meaning,src}}, day:{date,count}}
        Spacing 1 → 3 → 7 → 14 days. Correct → next stage; wrong → back to 1 day. Free 10 reviews a day, unlimited with Pro.
-     · Vibe Lab Quiz: 🌡️ active quiz built from the 50 Vibe sets (data-vibe.js).
+     · Vibe Lab Quiz: 🌡️ active quiz built from the 100 Vibe sets (data-vibe.js + data-vibe-ext.js).
        5 questions a day → 3 choices (temperature or sentence) → wrong answer explains why, 1.0x / 0.8x listen,
        3-temperature comparison, ⭐ save this set, and the missed sentence lands in the Review Notebook.
        Pro unlocks unlimited rounds across all 50 situations. */
@@ -4245,7 +4245,7 @@
     host.innerHTML = top;
   }
 
-  /* ───────── 🌡️ Vibe Lab Quiz — active quiz on the 50 Vibe sets ───────── */
+  /* ───────── 🌡️ Vibe Lab Quiz — active quiz on the 100 Vibe sets ───────── */
   function toneSets() { return vibeData().items; }
   function toneById(id) { return vbById(id); }
   function ensureTone(cb) { if (cb) cb(); }
