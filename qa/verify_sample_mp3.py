@@ -4,12 +4,12 @@
 
 Runs on https://fr.malpop.com/ or --local (working copy):
   · 160 sample MP3 HTTP 200 (byte size matches qa/sample_mp3_manifest.json)
-  · app.js SAMPLE_AUDIO_MAP == manifest (160 texts → files, 0 missing) · index.html cache-bust v=20261230-sample
+  · app.js SAMPLE_AUDIO_MAP == manifest (160 texts → files, 0 missing) · index.html cache-bust v=20261230-16k
   · UI click across all 9 sections → <audio> MP3 src + playbackRate 1.0x / 0.8x / 0.75x (pitch preserved)
   · 3× loop on a mapped SAMPLE line → 3 plays at 1.0x → 0.8x → 1.0x from the same MP3
   · Hands-Free mapped French line → <audio> MP3 first
   · Fallback: unmapped text → speechSynthesis fr-FR stub · 404 sample clip → TTS fallback
-  · Regressions: 13,000 search index · Pro lock intact (locked card opens Pro modal) · 0 console/page errors ·
+  · Regressions: 16,000 search index · Pro lock intact (locked card opens Pro modal) · 0 console/page errors ·
     0 failed requests (except the simulated 404) · 0 horizontal overflow at 1280×900 and 390×844
   · Proof screenshot (stitched) → /workspace/downloads/fr-sample-mp3-live-2026-12-30.png
 
@@ -23,7 +23,7 @@ OUTDIR = os.path.join(HERE, 'out')
 SHOTS = os.path.join(OUTDIR, 'sample-mp3')
 MANIFEST = os.path.join(HERE, 'sample_mp3_manifest.json')
 DEFAULT_OUT = '/workspace/downloads/fr-sample-mp3-live-2026-12-30.png'
-VER = '20261230-sample'
+VER = '20261230-16k'
 
 results = []
 
@@ -139,14 +139,14 @@ def main():
           ('app.js?v=%s' % VER) in idx_src and 'function playSampleMp3' in app_src and 'function sampleAudioFor' in app_src
           and 'function speakTts' in app_src and 'preservesPitch' in app_src and 'speakLoop3Mp3' in app_src and 'hfSpeakTts' in app_src, '')
     try:
-        dirty = subprocess.run(['git', '-C', REPO, 'diff', '--name-only', 'HEAD', '--', 'data-pron.js', 'data-vocab.js', 'data-vocab-ext.js', 'data-vocab-ext2.js',
-                                'data-patterns.js', 'data-patterns-ext.js', 'data-survival.js', 'data-survival-ext.js', 'data-survival-ext2.js',
+        dirty = subprocess.run(['git', '-C', REPO, 'diff', '--name-only', 'HEAD', '--', 'data-pron.js', 'data-vocab.js', 'data-vocab-ext.js', 'data-vocab-ext2.js', 'data-vocab-ext3.js',
+                                'data-patterns.js', 'data-patterns-ext.js', 'data-patterns-ext2.js', 'data-survival.js', 'data-survival-ext.js', 'data-survival-ext2.js', 'data-survival-ext3.js',
                                 'data-vibe.js', 'data-vibe-ext.js', 'data-rizz.js', 'data-rizz-ext.js', 'data-regional.js', 'data-regional-ext.js',
                                 'data-textbook.js', 'data-textbook-ext.js', 'data-connectors-100.js', 'data-connectors-ext.js', 'privacy.html'],
                                capture_output=True, text=True).stdout.split()
     except Exception:  # noqa: BLE001
         dirty = []
-    check('repo: 13,000 data files + privacy.html untouched (git diff --name-only HEAD)', not dirty, dirty)
+    check('repo: data files (base + ext + ext2 + ext3) + privacy.html untouched (git diff --name-only HEAD)', not dirty, dirty)
     check('repo: manifest format 24 kHz mono 48 kbps · Sulafat · %d clips' % N,
           man.get('voice') == 'Sulafat' and '24 kHz mono 48 kbps' in man.get('format', '') and man.get('count') == N, man.get('format'))
 
@@ -200,17 +200,17 @@ def main():
             check(f'[{label}] boot: sampleAudioMap {N} · sampleAudioFor fills all {N} keys',
                   n_map == N and not miss_fn, (n_map, len(miss_fn)))
 
-            # 13,000 search
+            # 16,000 search
             page.evaluate("document.getElementById('gSearchBtn').click()")
-            page.wait_for_function('() => window.MalPopFR.gsIndex && window.MalPopFR.gsIndex().length === 13000', timeout=30000)
+            page.wait_for_function('() => window.MalPopFR.gsIndex && window.MalPopFR.gsIndex().length === 16000', timeout=30000)
             page.wait_for_timeout(400)
             page.fill('#gSearchInput', 'chemise')
             page.wait_for_timeout(600)
             gs_meta = page.inner_text('#gsMeta')
             gs_res = page.inner_text('#gsResults')
             gs_idx = page.evaluate('window.MalPopFR.gsIndex().length')
-            check(f'[{label}] search index 13,000 · "chemise" → match shown',
-                  gs_idx == 13000 and ('chemise' in gs_res.lower()) and (('match' in gs_meta.lower()) or ('일치' in gs_meta) or ('1' in gs_meta)), (gs_idx, gs_meta[:80]))
+            check(f'[{label}] search index 16,000 · "chemise" → match shown',
+                  gs_idx == 16000 and ('chemise' in gs_res.lower()) and (('match' in gs_meta.lower()) or ('일치' in gs_meta) or ('1' in gs_meta)), (gs_idx, gs_meta[:80]))
             page.fill('#gSearchInput', '')
             page.wait_for_timeout(200)
             page.evaluate("document.getElementById('gSearchClose').click()")
@@ -394,7 +394,7 @@ def main():
             font_s = ImageFont.truetype(fp, 14)
             font_d = ImageFont.truetype(fp, 15)
             dr.text((margin, 16), 'MalPop French · fr.malpop.com · SAMPLE native MP3 160 (Sulafat · 24 kHz mono 48 kbps · -16 LUFS · trim 20/60 ms)', font=font_b, fill=(251, 245, 234))
-            dr.text((margin, 50), '2026-12-30 · HTTP 200 160/160 · <audio> MP3 on 9 sections · 3x loop 1.0x/0.8x/1.0x · Hands-Free MP3 · 13,000 search · Pro lock · 0 errors · 0 overflow', font=font_s, fill=(255, 196, 120))
+            dr.text((margin, 50), '2026-12-30 · HTTP 200 160/160 · <audio> MP3 on 9 sections · 3x loop 1.0x/0.8x/1.0x · Hands-Free MP3 · 16,000 search · Pro lock · 0 errors · 0 overflow', font=font_s, fill=(255, 196, 120))
 
             def panel(im, x, y, cap):
                 dr.rectangle([x, y, x + im.width, y + 24], fill=(255, 140, 66))
@@ -411,7 +411,7 @@ def main():
                 notes = [
                     'Coverage (160 clips, 1.32 MB): Sounds 15 · Vocab 35 · Survival 41 · Patterns 24 · Vibe 15 · Rizz 6',
                     'Regional 6 · Textbook vs Real 8 · Glue Words 10 — first-exposure SAMPLE cards',
-                    'QA: qa/verify_sample_mp3.py PASS · qa/verify_smart_voice.py 20/20 PASS · qa/verify_13000.py 34/34 PASS',
+                    'QA: qa/verify_sample_mp3.py PASS · qa/verify_smart_voice.py 20/20 PASS · qa/verify_16000.py PASS',
                     'Fallback: unmapped text / missing MP3 → smart-voice speechSynthesis fr-FR · pitch preserved via preservesPitch',
                 ]
                 dr.rectangle([x_d, y_note, x_d + desk_w, y_note + 104], fill=(14, 25, 46), outline=(255, 140, 66), width=1)
