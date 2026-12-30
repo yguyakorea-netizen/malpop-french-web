@@ -10,7 +10,7 @@ for the 70 Rizz clips), so the full <audio> path is exercised at 0 Class B trans
 A. repo  : audio/sample still exactly 390 MP3 (0 new repo MP3 · no audio/b2/) · SAMPLE_AUDIO_MAP 390 keys ·
            B2_AUDIO_MAP 2,570 keys / 2,570 unique ids / 0 overlap with the sample map · audio/b2_map.json mirror
            (2,570 keys · survival 1,250 · patterns 1,250 · rizz 70) · legacy keys intact + 1호기/2호기 anchors unchanged +
-           3호기 anchors mapped · index.html app.js?v=20261231b2pro2570 + styles.css?v=20261230btn + id="vipPass" + privacy.html
+           3호기 anchors mapped · index.html app.js?v=20261231polish4 + styles.css?v=20261230btn + id="vipPass" + privacy.html
 B. http  : all 390 repo-local sample MP3 → 200 (localhost)
 C. js    : sampleAudioFor() = repo-local first → B2 URL second (whitespace-normalised) → null third
 D. ui    : guest Pro lock kept on a 3호기 clip (sv-airport-22) · Pro → Survival sv-airport-22 (1.0x · 0.8x · 3× loop) →
@@ -35,7 +35,7 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-VER = 'app.js?v=20261231b2pro2570'
+VER = 'app.js?v=20261231polish4'
 B2_BASE = 'https://f004.backblazeb2.com/file/malpop-audio/french/audio/b2/'
 B2_OUTS = ['/workspace/work-fr-b2-wave3/out', '/workspace/work-fr-b2-1000/out', '/workspace/work-fr-b2-500/out', '/workspace/work-rizz-5/out/fr']
 PRO_KEY = 'malpop_fr_pro_v1'
