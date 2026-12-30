@@ -383,15 +383,15 @@ def run(live=False, report_name='report-16000.txt'):
                 page.locator('#gSearchClose').click(); page.wait_for_timeout(300)
                 page.locator('.mode-tab[data-tab="vocab"]').click(); page.wait_for_timeout(400)
                 page.locator('#vocPills [data-voc-cat="world"]').click(); page.wait_for_timeout(400)
-                page.evaluate("window.scrollTo(0, document.querySelector('.mode-tabs') ? document.querySelector('.mode-tabs').offsetTop - 10 : 0)"); page.wait_for_timeout(200)
+                page.evaluate("() => { const el = document.querySelector('#vocList'); window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - 150); }"); page.wait_for_timeout(350)
                 shots['vocab'] = os.path.join(SHOTS, 'd_vocab_world.png'); page.screenshot(path=shots['vocab'])
                 page.locator('.mode-tab[data-tab="survival"]').click(); page.wait_for_timeout(400)
                 page.locator('#survPills [data-surv-cat="vet"]').click(); page.wait_for_timeout(400)
-                page.evaluate("window.scrollTo(0, document.querySelector('.mode-tabs') ? document.querySelector('.mode-tabs').offsetTop - 10 : 0)"); page.wait_for_timeout(200)
+                page.evaluate("() => { const el = document.querySelector('#survList'); window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - 150); }"); page.wait_for_timeout(350)
                 shots['surv'] = os.path.join(SHOTS, 'd_surv_vet.png'); page.screenshot(path=shots['surv'])
                 page.locator('.mode-tab[data-tab="patterns"]').click(); page.wait_for_timeout(400)
                 page.locator('#patPills [data-pat-level="bn"]').click(); page.wait_for_timeout(400)
-                page.evaluate("window.scrollTo(0, document.querySelector('.mode-tabs') ? document.querySelector('.mode-tabs').offsetTop - 10 : 0)"); page.wait_for_timeout(200)
+                page.evaluate("() => { const el = document.querySelector('#patList'); window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - 150); }"); page.wait_for_timeout(350)
                 shots['pat'] = os.path.join(SHOTS, 'd_pat_bn.png'); page.screenshot(path=shots['pat'])
 
             # ── mobile 390 ──
@@ -495,9 +495,9 @@ def run(live=False, report_name='report-16000.txt'):
                     panels = [
                         (shots.get('home'), 'Desktop 1280 · fr.malpop.com · v2.1 hero 16,000 items'),
                         (shots.get('search'), 'Desktop 1280 · Global search · 16,000 items searchable across all tabs'),
-                        (shots.get('vocab'), 'Desktop 1280 · Vocab 🌍 Countries & nationalities · new ext3 pack (5 SAMPLE / 95 PRO)'),
-                        (shots.get('surv'), 'Desktop 1280 · Survival 🐾 Vet & pet care · new ext3 pack (sv3-vet)'),
-                        (shots.get('pat'), 'Desktop 1280 · Patterns 🏦 Money & banking · new ext2 level (pt-bn, 200)'),
+                        (shots.get('vocab'), 'Desktop 1280 · Vocab · Countries & nationalities (new ext3 pack · 5 SAMPLE / 95 PRO)'),
+                        (shots.get('surv'), 'Desktop 1280 · Survival · Vet & pet care (new ext3 pack · sv3-vet)'),
+                        (shots.get('pat'), 'Desktop 1280 · Patterns · Money & banking (new ext2 level · pt-bn · 200)'),
                         (shots.get('mobile'), 'Mobile 390 · Global search · 16,000 items'),
                     ]
                     pw, ph, gap, margin, top = 640, 450, 18, 20, 104
@@ -510,8 +510,8 @@ def run(live=False, report_name='report-16000.txt'):
                     f_b = ImageFont.truetype(fp, 25)
                     f_s = ImageFont.truetype(fp, 14)
                     dr.text((margin, 14), 'MalPop French · fr.malpop.com · v2.1 · 16,000 items (Vocab 6,600 · Patterns 4,400 · Survival 4,000)', font=f_b, fill=(251, 245, 234))
-                    dr.text((margin, 50), '2026-12-30 LIVE QA · 45 sounds · 41 vocab categories · 19 pattern levels · 51 situations · +600 vocab / +1,000 survival / +1,400 patterns over 13,000 · 160 SAMPLE MP3 HTTP 200 · smart voice · Pro lock · 10-language overflow 0 · console 0', font=f_s, fill=(255, 196, 120))
-                    dr.text((margin, 70), 'fr.malpop.com · scrolled evidence: homepage hero · global search total · new vocab/survival/pattern packs · mobile search', font=f_s, fill=(200, 210, 225))
+                    dr.text((margin, 50), '2026-12-30 LIVE QA · +600 vocab / +1,000 survival / +1,400 patterns over 13,000 · 160 SAMPLE MP3 HTTP 200 · smart voice · Pro lock · 10-language overflow 0 · console 0', font=f_s, fill=(255, 196, 120))
+                    dr.text((margin, 70), 'fr.malpop.com · evidence: homepage hero · global search 16,000 · new packs (Vocab 6,600 / Patterns 4,400 / Survival 4,000) · mobile search 16,000', font=f_s, fill=(200, 210, 225))
                     for idx, (path, cap) in enumerate(panels):
                         if not path or not os.path.exists(path):
                             continue
