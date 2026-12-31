@@ -346,7 +346,7 @@
      Patterns all 19 levels × front SAMPLE patterns #02–#04 (7 new ext2 levels from #001) = 52 patterns / 100 examples —
      maps the exact card text (data-speak / data-loop3) → audio/sample/<id>.mp3.
      MP3-first playback (playbackRate 1.0x / 0.8x / 0.75x, pitch preserved); any missing/failed clip falls back to the smart-voice Web Speech fr-FR TTS.
-     +11,570 PRO clips (2026-12-30/31 · 2027-01-01 · fr-FR-DeniseNeural · edge-tts · 1호기 500 + 2호기 1,000 + Rizz 70 + 3호기 1,000 + 4호기 1,000 + 5호기 1,000 + 6호기 1,000 + 7호기 1,000 + 8호기 1,000 + 9호기 1,000 + 10호기 1,000 + 11호기 1,000 + 12호기 1,000) live on Backblaze B2 → see B2_AUDIO_MAP below (local audio/sample first → B2 stream → TTS). ═══════════════ */
+     +11,638 PRO clips (2026-12-30/31 · 2027-01-01 · fr-FR-DeniseNeural + fr-FR-HenriNeural 14 · edge-tts · 1호기 500 + 2호기 1,000 + Rizz 70 + 3호기 1,000 + 4호기 1,000 + 5호기 1,000 + 6호기 1,000 + 7호기 1,000 + 8호기 1,000 + 9호기 1,000 + 10호기 1,000 + 11호기 1,000 + 12호기 1,000 + 13호기 68) live on Backblaze B2 → see B2_AUDIO_MAP below (local audio/sample first → B2 stream → TTS). ═══════════════ */
   var SAMPLE_AUDIO_BASE = 'audio/sample/';
   var SAMPLE_AUDIO_MAP = {
     "rue": "pr-r-01.mp3",
@@ -741,7 +741,7 @@
     "Tu voudrais venir avec nous ?": "pt-so-004-ex2.mp3"
   };
   function sampleKey(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
-  /* ═══════════════ ☁️ Backblaze B2 PRO MP3 index (french/audio/b2/<id>.mp3 · 11,570 clips · 2026-12-30/31 · 2027-01-01 · fr-FR-DeniseNeural · edge-tts)
+  /* ═══════════════ ☁️ Backblaze B2 PRO MP3 index (french/audio/b2/<id>.mp3 · 11,638 clips · 2026-12-30/31 · 2027-01-01 · fr-FR-DeniseNeural + fr-FR-HenriNeural 14 · edge-tts)
      1호기 500 — Survival 250 (per-category round-robin over all 51 situations: sv-airport-07 … sv3-church-010)
        + Patterns 250 (125 patterns × both examples from the front PRO run of all 19 levels: pt-b-11 … pt-he-017).
      2호기 1,000 — Survival 500 (same per-category round-robin over all 51 situations, next PRO cards: sv-airport-12 … sv3-business-020)
@@ -805,11 +805,20 @@
        + Connectors / Glue PRO 300 (152 items · gw-004-word 「pourtant」 … gw-171-ex 「Tu permets ? Je passe devant. / Vous permettez ?」 ·
        first B2 audio for the Glue tab · 4 single-clip items gw-025 · gw-038 · gw-049 · gw-157 where the example is already voiced).
        68 PRO clips left for wave-13: Glue gw-172 … gw-200 (56) + Regional rg-south-153 · rg-be-133 (4) + Textbook tb-40 · tb-48 · tb-73 · tb-117 (8).
+     13호기 68 (2027-01-01 FINALE — every unique PRO sentence voiced · 11,638 B2 + 390 local = 12,028 clips) —
+       Textbook PRO 8 (4 items: wave-11/12 Denise-defect items, voiced by fr-FR-HenriNeural — tb-40-textbook 「C'est formidable.」 · tb-40-real 「C'est top !」 ·
+       tb-48-textbook 「Il faudrait se dépêcher.」 · tb-48-real 「Grouille-toi !」 · tb-73-textbook 「Il n'y a rien.」 · tb-73-real 「Y a rien.」 ·
+       tb-117-textbook 「Veuillez poursuivre tout droit.」 · tb-117-real 「Tout droit.」)
+       + Regional PRO 4 (rg-south-153-us 「Le bus du centre-ville」 · rg-south-153-other 「Le bus」 · rg-be-133-us 「Le périphérique」 ·
+       rg-be-133-other 「Le ring」 — fr-FR-HenriNeural)
+       + Connectors / Glue PRO 56 (28 items · gw-172-word 「tu veux dire ? / vous voulez dire ?」 … gw-200-ex 「Il est parti sans que je le voie.」 ·
+       fr-FR-DeniseNeural · 2 isolated words blurred on the female voices in Vosk small-fr — gw-194-word 「dès que」 and gw-200-word 「sans que」 —
+       voiced by fr-FR-HenriNeural). PRO sentence pool COMPLETE.
      +70 Rizz clips (2026-12-30 · rz-cute-11 … rz-classy-33 · same site voice · edge-tts · B2 french/audio/b2/).
      Streamed from the public Backblaze B2 bucket `malpop-audio`:
      https://f004.backblazeb2.com/file/malpop-audio/french/audio/b2/<id>.mp3 (CORS + Range enabled · audio/mpeg).
-     Playback order: repo-local audio/sample/*.mp3 (SAMPLE_AUDIO_MAP · 390 clips) FIRST → B2 stream (this map · 11,570 clips) → smart fr-FR TTS.
-     Mirror of audio/b2_map.json (11,570 keys). ═══════════════
+     Playback order: repo-local audio/sample/*.mp3 (SAMPLE_AUDIO_MAP · 390 clips) FIRST → B2 stream (this map · 11,638 clips) → smart fr-FR TTS.
+     Mirror of audio/b2_map.json (11,638 keys). ═══════════════
      +70 Rizz extension clips (2026-12-30 · rz-cute-11 … rz-classy-33 · same site voice · edge-tts · B2 malpop-audio/<prefix>audio/b2/). ═══════════════ */
   var B2_AUDIO_BASE = 'https://f004.backblazeb2.com/file/malpop-audio/french/';
   var B2_AUDIO_DIR = 'audio/b2/';
@@ -12383,7 +12392,75 @@
     "tu es d'accord ? / êtes-vous d'accord ?": "gw-170-word",
     "Tu es d'accord avec moi ? / Êtes-vous d'accord avec moi ?": "gw-170-ex",
     "tu permets ? / vous permettez ?": "gw-171-word",
-    "Tu permets ? Je passe devant. / Vous permettez ?": "gw-171-ex"
+    "Tu permets ? Je passe devant. / Vous permettez ?": "gw-171-ex",
+    "C'est formidable.": "tb-40-textbook",
+    "C'est top !": "tb-40-real",
+    "Il faudrait se dépêcher.": "tb-48-textbook",
+    "Grouille-toi !": "tb-48-real",
+    "Il n'y a rien.": "tb-73-textbook",
+    "Y a rien.": "tb-73-real",
+    "Veuillez poursuivre tout droit.": "tb-117-textbook",
+    "Tout droit.": "tb-117-real",
+    "Le bus du centre-ville": "rg-south-153-us",
+    "Le bus": "rg-south-153-other",
+    "Le périphérique": "rg-be-133-us",
+    "Le ring": "rg-be-133-other",
+    "tu veux dire ? / vous voulez dire ?": "gw-172-word",
+    "Tu veux dire qu'il a refusé ? / Vous voulez dire qu'il a refusé ?": "gw-172-ex",
+    "fais attention / faites attention": "gw-173-word",
+    "Fais attention à la marche. / Faites attention à la marche.": "gw-173-ex",
+    "ne t'inquiète pas / ne vous inquiétez pas": "gw-174-word",
+    "Ne t'inquiète pas, ça va aller. / Ne vous inquiétez pas, ça va aller.": "gw-174-ex",
+    "tiens / tenez": "gw-175-word",
+    "Tiens, ton café. / Tenez, votre café.": "gw-175-ex",
+    "prends / prenez": "gw-176-word",
+    "Prends un gâteau. / Prenez un gâteau.": "gw-176-ex",
+    "mets-toi à l'aise / mettez-vous à l'aise": "gw-177-word",
+    "Mets-toi à l'aise. / Mettez-vous à l'aise.": "gw-177-ex",
+    "vas-y / allez-y": "gw-178-word",
+    "Vas-y, essaie ! / Allez-y, essayez !": "gw-178-ex",
+    "parle-moi / parlez-moi": "gw-179-word",
+    "Parle-moi de toi. / Parlez-moi de vous.": "gw-179-ex",
+    "attends-moi / attendez-moi": "gw-180-word",
+    "Attends-moi devant la gare. / Attendez-moi devant la gare.": "gw-180-ex",
+    "en second lieu": "gw-182-word",
+    "En second lieu, parlons du budget.": "gw-182-ex",
+    "d'une part": "gw-183-word",
+    "D'une part, c'est pratique ; d'autre part, c'est cher.": "gw-183-ex",
+    "d'autre part": "gw-184-word",
+    "D'autre part, le magasin ferme tôt.": "gw-184-ex",
+    "en conclusion": "gw-185-word",
+    "En conclusion, le projet est réalisable.": "gw-185-ex",
+    "pour résumer": "gw-186-word",
+    "Pour résumer, nous avons trois choix.": "gw-186-ex",
+    "en résumé": "gw-187-word",
+    "En résumé, tout va bien.": "gw-187-ex",
+    "par conséquent": "gw-188-word",
+    "Il pleut, par conséquent la sortie est annulée.": "gw-188-ex",
+    "en ce qui concerne": "gw-189-word",
+    "En ce qui concerne le prix, nous verrons plus tard.": "gw-189-ex",
+    "par rapport à": "gw-190-word",
+    "C'est cher par rapport à la qualité.": "gw-190-ex",
+    "afin de": "gw-191-word",
+    "Il travaille afin de payer ses études.": "gw-191-ex",
+    "lorsque": "gw-192-word",
+    "Lorsque tu arrives, appelle-moi.": "gw-192-ex",
+    "aussitôt que": "gw-193-word",
+    "Aussitôt que tu es prêt, on part.": "gw-193-ex",
+    "dès que": "gw-194-word",
+    "Dès que tu arrives, dis-le-moi.": "gw-194-ex",
+    "tant que": "gw-195-word",
+    "Tant que tu es là, tout va bien.": "gw-195-ex",
+    "dans la mesure où": "gw-196-word",
+    "Dans la mesure où tu es d'accord, on continue.": "gw-196-ex",
+    "de peur de": "gw-197-word",
+    "Il parle bas, de peur de réveiller le bébé.": "gw-197-ex",
+    "au cas où": "gw-198-word",
+    "Prends un parapluie, au cas où il pleuvrait.": "gw-198-ex",
+    "sinon que": "gw-199-word",
+    "C'est parfait, sinon que c'est un peu loin.": "gw-199-ex",
+    "sans que": "gw-200-word",
+    "Il est parti sans que je le voie.": "gw-200-ex"
   };
   function b2AudioFor(text) {
     var k = sampleKey(text);
