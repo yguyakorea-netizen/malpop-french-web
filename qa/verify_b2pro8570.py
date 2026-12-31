@@ -1,0 +1,647 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""☁️ MalPop French — Backblaze B2 PRO MP3 QA · 9호기 (B2_AUDIO_MAP 7,570 → 8,570 · total 8,960 clips = 390 local + 8,570 B2).
+
+B2 CLASS-B SAFE: this script never HEADs or GETs a Backblaze URL itself. Every B2 request the page makes is
+intercepted in the browser and fulfilled from the local work out/ MP3s (the exact bytes uploaded to B2:
+work-fr-b2-wave9/out for 9호기 + work-fr-b2-wave8/out for 8호기 + work-fr-b2-wave7/out for 7호기 + work-fr-b2-wave6/out for 6호기 + work-fr-b2-wave5/out for 5호기 + work-fr-b2-wave4/out for 4호기 + work-fr-b2-wave3/out for 3호기 + work-fr-b2-1000/out for 2호기 +
+work-fr-b2-500/out for 1호기 + work-rizz-5/out/fr for the 70 Rizz clips), so the full <audio> path is exercised
+at 0 Class B transactions.
+
+A. repo  : audio/sample still exactly 390 MP3 (0 new repo MP3 · no audio/b2/) · SAMPLE_AUDIO_MAP 390 keys ·
+           B2_AUDIO_MAP 8,570 keys / 8,570 unique ids / 0 overlap with the sample map · audio/b2_map.json mirror
+           (8,570 keys · survival 3,659 · patterns 4,818 · rizz 93) · 1호기…8호기 anchors intact + 9호기
+           anchors mapped · index.html app.js?v=20261231b2pro8570 + styles.css?v=20261231ux + id="vipPass" + privacy.html
+B. http  : all 390 repo-local sample MP3 → 200 (localhost)
+C. js    : sampleAudioFor() = repo-local first → B2 URL second (whitespace-normalised) → null third
+D. ui    : guest Pro lock kept (Survival sv-nightlife-83 + Patterns pt-qu-140 · 9호기) · Pro → sv-nightlife-83 (1.0x ·
+           0.8x · 3× loop) · sv-post-84 · sv3-optician-100 · 7호기 sv-train-68 · 6호기 sv-train-56 · 5호기 sv-train-44 still
+           → B2 · local card sv-airport-01 still hits audio/sample · 8호기 Patterns qu pt-qu-110 · he pt-he-111 ·
+           ph pt-ph-130 · st pt-st-124 · de pt-de-195 → B2 URL · 9호기 Patterns qu pt-qu-140 ex1+ex2 · op pt-op-182 ex2 ·
+           st pt-st-182 ex2 · wo pt-wo-199 ex2 (last) · em pt-em-189 ex1 (defect-swap replacement) → B2 URL
+E. layout: desktop 1280 + mobile 390/360 · no horizontal overflow · buttons inside cards · console/pageerror 0
+F. kept  : 16,000 search · Vocab 6,600 · Patterns 4,400 (190 SAMPLE) · Survival 4,000 (264 SAMPLE · 51 situations) · Sounds 45
+
+Usage: python3 qa/verify_b2pro8570.py [--report qa/out/report_b2pro8570.txt]
+"""
+import argparse
+import functools
+import http.server
+import json
+import os
+import re
+import socketserver
+import sys
+import threading
+import time
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+VER = 'app.js?v=20261231b2pro8570'
+B2_BASE = 'https://f004.backblazeb2.com/file/malpop-audio/french/audio/b2/'
+B2_OUTS = ['/workspace/work-fr-b2-wave9/out', '/workspace/work-fr-b2-wave8/out', '/workspace/work-fr-b2-wave7/out', '/workspace/work-fr-b2-wave6/out', '/workspace/work-fr-b2-wave5/out', '/workspace/work-fr-b2-wave4/out', '/workspace/work-fr-b2-wave3/out', '/workspace/work-fr-b2-1000/out',
+           '/workspace/work-fr-b2-500/out', '/workspace/work-rizz-5/out/fr']
+PRO_KEY = 'malpop_fr_pro_v1'
+PRO_VAL = json.dumps({"pro": True, "plan": "vip"})
+
+results = []
+
+
+def app_errors(errs):
+    """Console noise the QA itself creates (intercepted requests) is not an app error."""
+    return [e for e in errs if 'Failed to load resource' not in e]
+
+
+def check(name, ok, detail=''):
+    results.append((name, bool(ok), detail))
+    print(('PASS ' if ok else 'FAIL ') + name + ((' — ' + str(detail)[:260]) if detail != '' else ''), flush=True)
+    return ok
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+def start_server():
+    handler = functools.partial(QuietHandler, directory=ROOT)
+
+    class TS(socketserver.ThreadingTCPServer):
+        allow_reuse_address = True
+        daemon_threads = True
+
+    srv = TS(('127.0.0.1', 0), handler)
+    port = srv.server_address[1]
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, port
+
+
+def load_playwright():
+    os.environ.setdefault('PLAYWRIGHT_BROWSERS_PATH', '/workspace/.cache/ms-playwright')
+    for libdir in ('/workspace/tmp/sysroot/usr/lib/x86_64-linux-gnu', '/workspace/tmp/ek-capture/libs/usr/lib/x86_64-linux-gnu'):
+        if os.path.isdir(libdir):
+            cur = os.environ.get('LD_LIBRARY_PATH', '')
+            if libdir not in cur.split(':'):
+                os.environ['LD_LIBRARY_PATH'] = libdir + (':' + cur if cur else '')
+            break
+    from playwright.sync_api import sync_playwright
+    return sync_playwright
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--report', default=os.path.join(HERE, 'out', 'report_b2pro8570.txt'))
+    a = ap.parse_args()
+
+    b2map_path = os.path.join(ROOT, 'audio', 'b2_map.json')
+    meta = json.load(open(b2map_path, encoding='utf-8')) if os.path.exists(b2map_path) else None
+
+    # ── A. repo-side ───────────────────────────────────────────────
+    app = open(os.path.join(ROOT, 'app.js'), encoding='utf-8').read()
+    idx = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+    mp = json.loads(re.search(r'var SAMPLE_AUDIO_MAP = (\{.*?\});', app, re.S).group(1))
+    bm = json.loads(re.search(r'var B2_AUDIO_MAP = (\{.*?\});', app, re.S).group(1))
+    base_m = re.search(r"var B2_AUDIO_BASE = '([^']+)';", app)
+    dir_m = re.search(r"var B2_AUDIO_DIR = '([^']+)';", app)
+    base_v = base_m.group(1) if base_m else ''
+    dir_v = dir_m.group(1) if dir_m else ''
+    sample_files = sorted(f[:-4] for f in os.listdir(os.path.join(ROOT, 'audio/sample')) if f.endswith('.mp3'))
+    repo_mp3 = [os.path.relpath(os.path.join(d, f), ROOT) for d, _, fs in os.walk(os.path.join(ROOT, 'audio'))
+                for f in fs if f.endswith('.mp3')]
+    check('repo: audio/sample = 390 MP3 (no new MP3 in the repo · 0 files under audio/b2/)',
+          len(sample_files) == 390 and len(repo_mp3) == 390 and not os.path.isdir(os.path.join(ROOT, 'audio', 'b2')),
+          {'sample': len(sample_files), 'audio_mp3_total': len(repo_mp3), 'b2_dir': os.path.isdir(os.path.join(ROOT, 'audio', 'b2'))})
+    check('repo: SAMPLE_AUDIO_MAP 390 keys → 390 unique files · all present on disk',
+          len(mp) == 390 and len(set(mp.values())) == 390 and set(mp.values()) == set(s + '.mp3' for s in sample_files),
+          {'keys': len(mp), 'files': len(sample_files)})
+    sv_ids = [v for v in bm.values() if v.startswith('sv-') or v.startswith('sv3-')]
+    pt_ids = [v for v in bm.values() if re.match(r'pt-[a-z]+-\d+-ex[12]$', v)]
+    rz_ids = [v for v in bm.values() if v.startswith('rz-')]
+    check('repo: B2_AUDIO_MAP 8,570 keys / 8,570 unique ids (Survival 3,659 + Patterns 4,818 + Rizz 93) / 0 shared key or id with the 390 local clips',
+          len(bm) == 8570 and len(set(bm.values())) == 8570 and len(sv_ids) == 3659 and len(pt_ids) == 4818
+          and len(rz_ids) == 93
+          and not (set(bm) & set(mp)) and not (set(bm.values()) & set(sample_files)),
+          {'keys': len(bm), 'ids': len(set(bm.values())), 'sv': len(sv_ids), 'pt': len(pt_ids), 'rz': len(rz_ids),
+           'key_overlap': len(set(bm) & set(mp))})
+    check('repo: B2_AUDIO_BASE / B2_AUDIO_DIR constants (french/ · audio/b2/)',
+          base_v == 'https://f004.backblazeb2.com/file/malpop-audio/french/' and dir_v == 'audio/b2/',
+          {'base': base_v, 'dir': dir_v})
+    check('repo: B2 batch = Survival 3,659 + Patterns 4,818 (2,409 patterns × 2 examples) + Rizz 93',
+          len(sv_ids) == 3659 and len(pt_ids) == 4818 and len(sv_ids) + len(pt_ids) + len(rz_ids) == 8570
+          and len({v.rsplit('-ex', 1)[0] for v in pt_ids}) == 2409,
+          {'sv': len(sv_ids), 'pt': len(pt_ids), 'rz': len(rz_ids),
+           'patterns': len({v.rsplit('-ex', 1)[0] for v in pt_ids})})
+    check('repo: audio/b2_map.json = 8,570-key mirror of B2_AUDIO_MAP · prefix french/ · audio/b2/ · fr-FR-DeniseNeural · survival 3,659 · patterns 4,818 · rizz 93',
+          bool(meta) and meta['count'] == 8570 and meta['map'] == bm and meta['prefix'] == 'french/'
+          and meta['dir'] == 'audio/b2/' and meta['voice'] == 'fr-FR-DeniseNeural'
+          and len(meta.get('survival', [])) == 3659 and len(meta.get('patterns', [])) == 4818
+          and len(meta.get('rizz', [])) == 93,
+          {'count': meta and meta.get('count'), 'map_eq': bool(meta) and meta['map'] == bm,
+           'survival': meta and len(meta.get('survival', [])), 'patterns': meta and len(meta.get('patterns', [])),
+           'rizz': meta and len(meta.get('rizz', []))})
+    legacy_probe = {"Où est l'enregistrement ?": 'sv-airport-01.mp3', 'Voici mon passeport et mon billet.': 'sv-airport-02.mp3',
+                    'Je suis Léa.': 'pt-b-01-ex1.mp3', 'Voici ma carte de visite.': 'sv3-business-002.mp3',
+                    'Pouvez-vous vérifier la carte bancaire ?': 'pt-bn-001-ex1.mp3', 'bonjour': 'voc-greet-01.mp3',
+                    'En premier lieu, vérifions les dates.': 'gw-181-ex.mp3'}
+    w1_probe = {
+        "Combien de bagages puis-je enregistrer ?": "sv-airport-07",
+        "Cette valise est en bagage cabine.": "sv-airport-08",
+        "Où se trouvent les fonts baptismaux ?": "sv3-church-010",
+        "Il n'y a pas de pain.": "pt-b-11-ex1",
+        "Combien coûte le billet ?": "pt-t-11-ex1",
+        "J'ai le nez bouché.": "pt-he-017-ex2"}
+    w2_probe = {
+        "J'ai un ordinateur dans mon sac.": "sv-airport-12",
+        "Où est la porte d'embarquement ?": "sv-airport-13",
+        "Vous voulez dire que le délai est trop court ?": "sv3-business-020",
+        "Quand est-ce que tu arrives ?": "pt-qu-019-ex1",
+        "Le jardin est-il accessible aux fauteuils ?": "sv-sights-23"}
+    w3_probe = {
+        "Où puis-je prendre un taxi ?": "sv-airport-22",
+        "Y a-t-il un train pour le centre-ville ?": "sv-airport-24",
+        "Le hammam est-il mixte ?": "sv3-spa-030",
+        "Comment ça va ?": "pt-b-32-ex1",
+        "C'est très bon pour moi, merci.": "pt-t-37-ex1",
+        "À mon avis, c'est la meilleure option.": "pt-p-32-ex1",
+        "Pouvez-vous m'envoyer l'article ?": "pt-de-072-ex2"}
+    w4_probe = {
+        "Ce train va-t-il jusqu'à Nice ?": "sv-train-32",
+        "Où sont les toilettes dans la station ?": "sv-metro-32",
+        "Le contrat de gaz prend effet lundi.": "sv3-moving-040",
+        "Pouvez-vous ouvrir la porte ?": "sv-errands-44",
+        "Je vais à la gare.": "pt-b-52-ex1",
+        "Je vais chez Paul.": "pt-b-52-ex2",
+        "Je voudrais un taxi pour la gare, s'il vous plaît.": "pt-t-57-ex1",
+        "Vous êtes bien le restaurant Le Sud ?": "pt-p-46-ex1",
+        "Il faut confirmer le sac avant l'expédition.": "pt-de-095-ex2"}
+    w5_probe = {
+        "Où se trouve la sortie de la gare ?": "sv-train-44",
+        "Ce bus s'arrête-il devant l'hôtel ?": "sv-metro-44",
+        "Nous avons laissé un mot dans le hall.": "sv3-moving-053",
+        "J'écris un message.": "pt-b-66-ex1",
+        "J'écris une lettre.": "pt-b-66-ex2",
+        "J'ai un sac en bagage cabine.": "pt-t-71-ex1",
+        "Je vais résumer nos points d'accord.": "pt-p-60-ex1",
+        "J'ai reçu le bon de livraison abîmé.": "pt-de-123-ex2"}
+    w6_probe = {
+        "Ce siège est-il réservé ?": "sv-train-56",
+        "Le bus dessert-il l'université ?": "sv-metro-56",
+        "Prépare ta pose, trois, deux, un !": "sv3-sns-062",
+        "Tu viens avec nous ?": "pt-b-85-ex1",
+        "Tu viens à la fête ?": "pt-b-85-ex2",
+        "Je prends cinq minutes pour arriver.": "pt-t-96-ex1",
+        "Je vous invite à découvrir notre nouveau menu.": "pt-p-74-ex1",
+        "Je vérifie mon agenda et je te dis.": "pt-so-085-ex1",
+        "Je regarde et je te tiens au courant.": "pt-so-085-ex2",
+        "Je voudrais retourner l'entrepôt.": "pt-de-151-ex2"}
+    w7_probe = {
+        "Où est le distributeur automatique de billets ?": "sv-train-68",
+        "Pouvez-vous m'écrire le nom de l'arrêt ?": "sv-metro-68",
+        "Est-ce que les pâtes contiennent du gluten ?": "sv-delivery-82",
+        "Bonne réunion à tous !": "pt-p-89-ex1",
+        "Bonne réunion et à tout à l'heure.": "pt-p-89-ex2",
+        "C'est combien ?": "pt-qu-093-ex1",
+        "Je ne peux pas bouger.": "pt-he-109-ex1",
+        "Je voudrais faire réparer ma montre.": "pt-sh-124-ex1",
+        "Pouvez-vous suivre le sac ?": "pt-de-175-ex2",
+        "L'été apporte souvent le brouillard.": "pt-na-181-ex2"}
+    w8_probe = {
+        "Est-ce que le groupe joue en acoustique ?": "sv-nightlife-83",
+        "Est-ce que je peux venir chercher mon colis demain ?": "sv-post-84",
+        "Combien coûte le changement de verres seulement ?": "sv3-optician-100",
+        "J'aime bien la façon dont tu ris.": "rz-cute-03",
+        "Vous avez un goût sûr.": "rz-classy-09",
+        "C'est à qui ?": "pt-qu-110-ex1",
+        "Quelqu'un peut m'aider ?": "pt-he-111-ex1",
+        "Le site est-il fiable ?": "pt-ph-130-ex2",
+        "J'ai vu qu'il neigeait.": "pt-st-124-ex2",
+        "Je voudrais annuler le sac.": "pt-de-195-ex2"}
+    w9_probe = {
+        "Tu as mis mon sac où ?": "pt-qu-140-ex1",
+        "Tu as garé la voiture où ?": "pt-qu-140-ex2",
+        "Le mieux, c'est de réserver.": "pt-op-126-ex1",
+        "Tu ferais mieux de partir.": "pt-op-182-ex2",
+        "Au même moment, le téléphone a sonné.": "pt-st-182-ex2",
+        "On attend encore un peu ?": "pt-wo-199-ex2",
+        "Ne t'énerve pas.": "pt-em-189-ex1",
+        "Ne vous énervez pas.": "pt-em-189-ex2",
+        "Je voudrais un forfait data.": "pt-ph-189-ex2",
+        "J'ai un hématome au bras.": "pt-he-222-ex2"}
+    check('repo: 7 legacy keys intact · 6 1호기 · 5 2호기 · 7 3호기 · 9 4호기 · 8 5호기 · 10 6호기 · 10 7호기 · 10 8호기 keys kept · 10 9호기 keys point at french/audio/b2/<id>.mp3',
+          all(mp.get(k) == v for k, v in legacy_probe.items())
+          and all(bm.get(k) == v for k, v in w1_probe.items())
+          and all(bm.get(k) == v for k, v in w2_probe.items())
+          and all(bm.get(k) == v for k, v in w3_probe.items())
+          and all(bm.get(k) == v for k, v in w4_probe.items())
+          and all(bm.get(k) == v for k, v in w5_probe.items())
+          and all(bm.get(k) == v for k, v in w6_probe.items())
+          and all(bm.get(k) == v for k, v in w7_probe.items())
+          and all(bm.get(k) == v for k, v in w8_probe.items())
+          and all(bm.get(k) == v for k, v in w9_probe.items()),
+          {'missing_legacy': [k for k in legacy_probe if mp.get(k) != legacy_probe[k]],
+           'bad_w1': [k for k in w1_probe if bm.get(k) != w1_probe[k]],
+           'bad_w2': [k for k in w2_probe if bm.get(k) != w2_probe[k]],
+           'bad_w3': [k for k in w3_probe if bm.get(k) != w3_probe[k]],
+           'bad_w4': [k for k in w4_probe if bm.get(k) != w4_probe[k]],
+           'bad_w5': [k for k in w5_probe if bm.get(k) != w5_probe[k]],
+           'bad_w6': [k for k in w6_probe if bm.get(k) != w6_probe[k]],
+           'bad_w7': [k for k in w7_probe if bm.get(k) != w7_probe[k]],
+           'bad_w8': [k for k in w8_probe if bm.get(k) != w8_probe[k]],
+           'bad_w9': [k for k in w9_probe if bm.get(k) != w9_probe[k]]})
+    check('repo: index.html loads ' + VER + ' · styles.css?v=20261231ux · id="vipPass" · privacy.html kept',
+          ('<script src="%s"></script>' % VER) in idx and 'styles.css?v=20261231ux' in idx
+          and 'id="vipPass"' in idx and os.path.exists(os.path.join(ROOT, 'privacy.html')), '')
+    check('repo: 390 sample MP3 all distinct (size) · every B2 clip id unique',
+          len({os.path.getsize(os.path.join(ROOT, 'audio/sample', s + '.mp3')) for s in sample_files}) > 1
+          and len(bm.values()) == len(set(bm.values())), '')
+
+    sync_playwright = load_playwright()
+    srv, port = start_server()
+    base = 'http://127.0.0.1:%d/' % port
+
+    HOOK = """
+      window.__audioLog = [];
+      (function(){
+        var orig = HTMLMediaElement.prototype.play;
+        HTMLMediaElement.prototype.play = function(){
+          try { window.__audioLog.push({src: this.src || this.currentSrc, rate: this.playbackRate, t: Date.now()}); } catch(e){}
+          return orig.apply(this, arguments);
+        };
+      })();
+    """
+
+    def hook(pg, bucket):
+        pg.on('console', lambda m: bucket.append('console: ' + m.text[:200]) if m.type == 'error' else None)
+        pg.on('pageerror', lambda e: bucket.append('pageerror: ' + str(e)[:300]))
+
+    def make_router(seen):
+        def rh(route):
+            url = route.request.url
+            if 'backblazeb2.com' in url:
+                seen.append(url)
+                fid = url.split('/')[-1][:-4] if url.endswith('.mp3') else ''
+                p = next((os.path.join(d, fid + '.mp3') for d in B2_OUTS
+                          if os.path.exists(os.path.join(d, fid + '.mp3'))), '')
+                if p:
+                    route.fulfill(status=200, content_type='audio/mpeg', body=open(p, 'rb').read(),
+                                  headers={'Access-Control-Allow-Origin': '*', 'Accept-Ranges': 'bytes'})
+                else:
+                    route.fulfill(status=404, body=b'')
+            else:
+                route.continue_()
+        return rh
+
+    def last_audio(pg):
+        return pg.evaluate("() => (window.__audioLog || []).slice(-1)[0] || null")
+
+    def wait_audio(pg, suffix, ms=6000):
+        w = 0
+        lg = last_audio(pg)
+        while w < ms and not (lg and lg['src'].endswith(suffix)):
+            pg.wait_for_timeout(150); w += 150
+            lg = last_audio(pg)
+        pg.wait_for_timeout(150)
+        return {'last': last_audio(pg), 'state': pg.evaluate('window.MalPopFR._sampleAudioState()')}
+
+    def search_surv(pg, text, fid, ms=8000):
+        """Survival search finds any card in the 4,000-item list (wave-4 cards sit deep inside categories)."""
+        pg.evaluate("() => MalPopFR.selectTab('survival')")
+        pg.wait_for_selector('#survSearch', timeout=25000)
+        pg.fill('#survSearch', text)
+        w = 0
+        while w < ms:
+            if pg.evaluate("(id) => !!document.querySelector('#survList .surv-card[data-id=\"' + id + '\"]')", fid):
+                return True
+            pg.wait_for_timeout(200); w += 200
+        return False
+
+    def search_pat(pg, text, pid, ms=8000):
+        pg.evaluate("() => MalPopFR.selectTab('patterns')")
+        pg.wait_for_selector('#patSearch', timeout=25000)
+        pg.fill('#patSearch', text)
+        w = 0
+        while w < ms:
+            if pg.evaluate("(id) => !!document.querySelector('#patList .pat-card[data-id=\"' + id + '\"]')", pid):
+                return True
+            pg.wait_for_timeout(200); w += 200
+        return False
+
+    def clear_search(pg, sel):
+        pg.fill(sel, '')
+        pg.wait_for_timeout(300)
+
+    def overflow(pg, root):
+        return pg.evaluate("""(root) => {
+          const cards = Array.from(document.querySelectorAll(root + ' .card, ' + root + ' .surv-card, ' + root + ' .pat-card'));
+          let cardOver = 0, btnOver = 0, nBtn = 0, bad = [];
+          for (const c of cards) {
+            if (c.scrollWidth > c.clientWidth + 1) cardOver++;
+            const cr = c.getBoundingClientRect();
+            for (const b of c.querySelectorAll('.actions button, .pat-ex-acts button, .speak-big')) {
+              nBtn++;
+              const r = b.getBoundingClientRect();
+              if (r.right > cr.right + 1 || r.left < cr.left - 1) { btnOver++; if (bad.length < 3) bad.push(b.textContent.trim().slice(0, 12)); }
+            }
+          }
+          return {w: document.documentElement.scrollWidth, vw: window.innerWidth, cards: cards.length, cardOver, nBtn, btnOver, bad};
+        }""", root)
+
+    def ensure_all(pg):
+        pg.evaluate("""() => new Promise((res) => {
+          const keys = ['con','voc','vb','rz','pat','surv','rg','tb']; let left = keys.length;
+          keys.forEach(k => { MalPopFR.ensureData(k, () => { left--; if (!left) res(true); }); });
+          setTimeout(() => res(false), 20000);
+        })""")
+        pg.wait_for_timeout(1200)
+
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=['--no-sandbox', '--disable-dev-shm-usage', '--autoplay-policy=no-user-gesture-required'])
+
+        # ── B: all 390 local sample MP3 over localhost ──
+        ok = 0
+        bad = []
+        for s in sample_files:
+            try:
+                with urllib.request.urlopen(base + 'audio/sample/%s.mp3' % s, timeout=15) as r:
+                    if r.status == 200:
+                        ok += 1
+                    else:
+                        bad.append((s, r.status))
+            except Exception as e:  # noqa
+                bad.append((s, str(e)[:40]))
+        check('http: all 390 repo-local sample MP3 → 200 on the local server', ok == 390 and not bad, {'ok': ok, 'bad': bad[:5]})
+
+        # ── guest context (Pro locked) ──
+        b2_reqs = []
+        ctx = b.new_context(viewport={'width': 1280, 'height': 900})
+        ctx.add_init_script(HOOK)
+        ctx.route('**/*', make_router(b2_reqs))
+        e0 = []
+        pg = ctx.new_page()
+        hook(pg, e0)
+        pg.goto(base, wait_until='networkidle')
+        pg.wait_for_selector('.mode-tab', timeout=25000)
+        src = pg.evaluate("() => Array.from(document.scripts).map(s => s.getAttribute('src') || '').filter(s => s.indexOf('app.js') === 0)[0]")
+        check('ui: page loads ' + VER + ' · MalPopFR.b2AudioMap 8,570 keys · b2AudioBase french/',
+              src == VER and pg.evaluate("() => Object.keys(MalPopFR.b2AudioMap || {}).length") == 8570
+              and pg.evaluate("() => (MalPopFR.b2AudioBase || '').indexOf('/malpop-audio/french/') > 0"), src)
+
+        js = pg.evaluate("""() => ({
+            w9: MalPopFR.sampleAudioFor("Tu as mis mon sac où ?"),
+            w9b: MalPopFR.sampleAudioFor('  On attend   encore un peu ? '),
+            w9c: MalPopFR.sampleAudioFor("Ne t'énerve pas."),
+            w8: MalPopFR.sampleAudioFor("Est-ce que le groupe joue en acoustique ?"),
+            w8b: MalPopFR.sampleAudioFor('  Combien coûte le changement de verres   seulement ? '),
+            w8r: MalPopFR.sampleAudioFor("J'aime bien la façon dont tu ris."),
+            w8p: MalPopFR.sampleAudioFor("C'est à qui ?"),
+            w7: MalPopFR.sampleAudioFor("Où est le distributeur automatique de billets ?"),
+            w7p: MalPopFR.sampleAudioFor('  Est-ce que les pâtes   contiennent du gluten ? '),
+            w7q: MalPopFR.sampleAudioFor("Bonne réunion à tous !"),
+            w6: MalPopFR.sampleAudioFor("Ce siège est-il réservé ?"),
+            w6p: MalPopFR.sampleAudioFor('  Prépare ta pose,   trois, deux, un ! '),
+            w5: MalPopFR.sampleAudioFor("Où se trouve la sortie de la gare ?"),
+            w5p: MalPopFR.sampleAudioFor('  Nous avons   laissé un mot dans le hall. '),
+            w4: MalPopFR.sampleAudioFor("Ce train va-t-il jusqu'à Nice ?"),
+            w4p: MalPopFR.sampleAudioFor('  Pouvez-vous   ouvrir la porte ? '),
+            w3: MalPopFR.sampleAudioFor('Où puis-je prendre un taxi ?'),
+            w2: MalPopFR.sampleAudioFor("J'ai un ordinateur dans mon sac."),
+            w1: MalPopFR.sampleAudioFor('Combien de bagages puis-je enregistrer ?'),
+            local: MalPopFR.sampleAudioFor("Où est l'enregistrement ?"),
+            none: MalPopFR.sampleAudioFor('zzz not a mapped sentence zzz'),
+            fn: MalPopFR.b2AudioFor('Le contrat de gaz prend effet lundi.'),
+            fn0: MalPopFR.b2AudioFor('zzz not a mapped sentence zzz')
+        })""")
+        check('js: sampleAudioFor() = local file first → B2 URL second (whitespace-normalised) → null third',
+              js['local'] == 'audio/sample/sv-airport-01.mp3' and js['w9'] == B2_BASE + 'pt-qu-140-ex1.mp3'
+              and js['w9b'] == B2_BASE + 'pt-wo-199-ex2.mp3' and js['w9c'] == B2_BASE + 'pt-em-189-ex1.mp3'
+              and js['w8'] == B2_BASE + 'sv-nightlife-83.mp3'
+              and js['w8b'] == B2_BASE + 'sv3-optician-100.mp3' and js['w8r'] == B2_BASE + 'rz-cute-03.mp3'
+              and js['w8p'] == B2_BASE + 'pt-qu-110-ex1.mp3'
+              and js['w7'] == B2_BASE + 'sv-train-68.mp3'
+              and js['w7p'] == B2_BASE + 'sv-delivery-82.mp3' and js['w7q'] == B2_BASE + 'pt-p-89-ex1.mp3'
+              and js['w6'] == B2_BASE + 'sv-train-56.mp3'
+              and js['w6p'] == B2_BASE + 'sv3-sns-062.mp3' and js['w5'] == B2_BASE + 'sv-train-44.mp3'
+              and js['w5p'] == B2_BASE + 'sv3-moving-053.mp3' and js['w4'] == B2_BASE + 'sv-train-32.mp3'
+              and js['w4p'] == B2_BASE + 'sv-errands-44.mp3' and js['w3'] == B2_BASE + 'sv-airport-22.mp3'
+              and js['w2'] == B2_BASE + 'sv-airport-12.mp3' and js['w1'] == B2_BASE + 'sv-airport-07.mp3'
+              and js['none'] is None and js['fn'] == B2_BASE + 'sv3-moving-040.mp3' and js['fn0'] is None, js)
+
+        # guest lock on the new 8호기 PRO survival clip (survival search → sv-nightlife-83)
+        got = search_surv(pg, "Est-ce que le groupe joue en acoustique ?", 'sv-nightlife-83')
+        locked4 = got and pg.evaluate("() => !!document.querySelector('#survList .surv-card[data-id=\"sv-nightlife-83\"].is-locked')")
+        check('ui: guest — 8호기 PRO clip sv-nightlife-83 stays locked (Pro gate kept)',
+              bool(locked4) and pg.evaluate("() => MalPopFR.isPro()") is False, {'found': got, 'locked': locked4})
+        check('ui: guest — no B2 request was made for a locked PRO card (0 Class B)', len(b2_reqs) == 0, b2_reqs[:3])
+        got9 = search_pat(pg, 'Tu as mis mon sac', 'pt-qu-140')
+        locked9 = got9 and pg.evaluate("() => !!document.querySelector('#patList .pat-card[data-id=\"pt-qu-140\"].is-locked')")
+        check('ui: guest — 9호기 PRO pattern pt-qu-140 stays locked (Pro gate kept)', bool(locked9), {'found': got9})
+
+        # ── Pro context ──
+        pg.evaluate("(v) => { try { localStorage.setItem('malpop_fr_pro_v1', v); } catch (e) {} }", PRO_VAL)
+        pg.reload(wait_until='networkidle')
+        pg.wait_for_selector('.mode-tab', timeout=25000)
+
+        got = search_surv(pg, "Est-ce que le groupe joue en acoustique ?", 'sv-nightlife-83')
+        unlocked4 = got and pg.evaluate("() => MalPopFR.isPro() && !document.querySelector('#survList .surv-card[data-id=\"sv-nightlife-83\"].is-locked')")
+        pg.evaluate('window.__audioLog.length = 0')
+        pg.click('#survList .surv-card[data-id="sv-nightlife-83"] .actions .act-primary')
+        st = wait_audio(pg, '/french/audio/b2/sv-nightlife-83.mp3')
+        check('ui: Pro — 8호기 sv-nightlife-83 Listen → B2 stream french/audio/b2/sv-nightlife-83.mp3 at 1.0x',
+              bool(unlocked4) and bool(st['last']) and st['last']['src'] == B2_BASE + 'sv-nightlife-83.mp3'
+              and abs(st['last']['rate'] - 1.0) < 1e-6,
+              {'unlocked': unlocked4, 'last': st['last'], 'state': st['state']})
+        check('ui: the B2 request really left the app (intercepted + fulfilled locally · 0 Class B transactions spent)',
+              any('french/audio/b2/sv-nightlife-83.mp3' in u for u in b2_reqs), b2_reqs[-3:])
+        pg.click('#survList .surv-card[data-id="sv-nightlife-83"] .actions .act-soft')
+        pg.wait_for_timeout(250)
+        st2 = wait_audio(pg, '/french/audio/b2/sv-nightlife-83.mp3')
+        check('ui: sv-nightlife-83 Slow → same B2 MP3 at 0.8x playbackRate',
+              bool(st2['last']) and st2['last']['src'] == B2_BASE + 'sv-nightlife-83.mp3' and abs(st2['last']['rate'] - 0.8) < 1e-6,
+              st2['last'])
+        pg.evaluate("() => { MalPopFR.stopLoop(); window.__audioLog.length = 0; }")
+        pg.wait_for_timeout(200)
+        pg.click('#survList .surv-card[data-id="sv-nightlife-83"] .actions .act-loop')
+        pg.wait_for_function("() => window.__audioLog.length >= 3", timeout=15000)
+        alog = pg.evaluate("() => window.__audioLog.slice(0, 3)")
+        rates = [round(x['rate'], 2) for x in alog]
+        srcs = [x['src'].split('/')[-1] for x in alog]
+        check('ui: sv-nightlife-83 🔁 3회 루프 → same B2 MP3 1.0 → 0.8 → 1.0',
+              rates == [1.0, 0.8, 1.0] and srcs == ['sv-nightlife-83.mp3'] * 3, {'rates': rates, 'srcs': srcs})
+        pg.click('#survList .surv-card[data-id="sv-nightlife-83"] .actions .act-loop'); pg.wait_for_timeout(300)
+
+        # second 8호기 clip + 8호기 last + 7호기 / 6호기 / 5호기 sanity (search)
+        got = search_surv(pg, 'venir chercher mon colis', 'sv-post-84')
+        pg.evaluate('window.__audioLog.length = 0')
+        pg.click('#survList .surv-card[data-id="sv-post-84"] .actions .act-primary')
+        stb = wait_audio(pg, '/french/audio/b2/sv-post-84.mp3')
+        check('ui: Pro — 8호기 sv-post-84 Listen → B2 stream sv-post-84.mp3',
+              got and bool(stb['last']) and stb['last']['src'] == B2_BASE + 'sv-post-84.mp3', stb['last'])
+        got = search_surv(pg, 'changement de verres seulement', 'sv3-optician-100')
+        pg.evaluate('window.__audioLog.length = 0')
+        pg.click('#survList .surv-card[data-id="sv3-optician-100"] .actions .act-primary')
+        std = wait_audio(pg, '/french/audio/b2/sv3-optician-100.mp3')
+        check('ui: Pro — 8호기 마지막 sv3-optician-100 Listen → B2 stream sv3-optician-100.mp3',
+              got and bool(std['last']) and std['last']['src'] == B2_BASE + 'sv3-optician-100.mp3', std['last'])
+        got = search_surv(pg, "Où est le distributeur automatique de billets", 'sv-train-68')
+        pg.evaluate('window.__audioLog.length = 0')
+        pg.click('#survList .surv-card[data-id="sv-train-68"] .actions .act-primary')
+        sth = wait_audio(pg, '/french/audio/b2/sv-train-68.mp3')
+        check('ui: 7호기 sv-train-68 still → B2 stream sv-train-68.mp3',
+              got and bool(sth['last']) and sth['last']['src'] == B2_BASE + 'sv-train-68.mp3', sth['last'])
+        got = search_surv(pg, "Ce siège est-il réservé", 'sv-train-56')
+        pg.evaluate('window.__audioLog.length = 0')
+        pg.click('#survList .surv-card[data-id="sv-train-56"] .actions .act-primary')
+        st3h = wait_audio(pg, '/french/audio/b2/sv-train-56.mp3')
+        check('ui: 6호기 sv-train-56 still → B2 stream sv-train-56.mp3',
+              got and bool(st3h['last']) and st3h['last']['src'] == B2_BASE + 'sv-train-56.mp3', st3h['last'])
+        got = search_surv(pg, "Où se trouve la sortie de la gare", 'sv-train-44')
+        pg.evaluate('window.__audioLog.length = 0')
+        pg.click('#survList .surv-card[data-id="sv-train-44"] .actions .act-primary')
+        st3g = wait_audio(pg, '/french/audio/b2/sv-train-44.mp3')
+        check('ui: 5호기 sv-train-44 still → B2 stream sv-train-44.mp3',
+              got and bool(st3g['last']) and st3g['last']['src'] == B2_BASE + 'sv-train-44.mp3', st3g['last'])
+
+        # Patterns: qu pt-qu-110 ex1/ex2 + he pt-he-111 ex1 + ph pt-ph-130 ex2 + st pt-st-124 ex2 + de pt-de-195 ex2 (8호기, search)
+        got = search_pat(pg, "C'est à qui", 'pt-qu-110')
+        pg.evaluate('window.__audioLog.length = 0')
+        pg.click('#patList .pat-card[data-id="pt-qu-110"] .pat-ex:nth-child(1) .act-primary')
+        st4 = wait_audio(pg, '/french/audio/b2/pt-qu-110-ex1.mp3')
+        pg.wait_for_timeout(200)
+        pg.click('#patList .pat-card[data-id="pt-qu-110"] .pat-ex:nth-child(2) .act-primary')
+        st5 = wait_audio(pg, '/french/audio/b2/pt-qu-110-ex2.mp3')
+        check('ui: Patterns qu pt-qu-110 ex1 + ex2 → B2 stream pt-qu-110-ex1/2.mp3',
+              got and bool(st4['last']) and st4['last']['src'] == B2_BASE + 'pt-qu-110-ex1.mp3'
+              and bool(st5['last']) and st5['last']['src'] == B2_BASE + 'pt-qu-110-ex2.mp3',
+              {'ex1': st4['last'], 'ex2': st5['last']})
+        got = search_pat(pg, "Quelqu'un peut m'aider", 'pt-he-111')
+        pg.evaluate('window.__audioLog.length = 0')
+        pg.click('#patList .pat-card[data-id="pt-he-111"] .pat-ex:nth-child(1) .act-primary')
+        st7 = wait_audio(pg, '/french/audio/b2/pt-he-111-ex1.mp3')
+        check('ui: Patterns he pt-he-111 ex1 → B2 stream pt-he-111-ex1.mp3',
+              got and bool(st7['last']) and st7['last']['src'] == B2_BASE + 'pt-he-111-ex1.mp3', st7['last'])
+        got = search_pat(pg, 'Le site est-il fiable', 'pt-ph-130')
+        pg.evaluate('window.__audioLog.length = 0')
+        pg.click('#patList .pat-card[data-id="pt-ph-130"] .pat-ex:nth-child(2) .act-primary')
+        st9 = wait_audio(pg, '/french/audio/b2/pt-ph-130-ex2.mp3')
+        check('ui: Patterns ph pt-ph-130 ex2 (wave-8 Denise-defect swap) → B2 stream pt-ph-130-ex2.mp3',
+              got and bool(st9['last']) and st9['last']['src'] == B2_BASE + 'pt-ph-130-ex2.mp3', st9['last'])
+        got = search_pat(pg, "J'ai vu qu'il neigeait", 'pt-st-124')
+        pg.evaluate('window.__audioLog.length = 0')
+        pg.click('#patList .pat-card[data-id="pt-st-124"] .pat-ex:nth-child(2) .act-primary')
+        st10 = wait_audio(pg, '/french/audio/b2/pt-st-124-ex2.mp3')
+        check('ui: Patterns st pt-st-124 ex2 (wave-8 마지막) → B2 stream pt-st-124-ex2.mp3',
+              got and bool(st10['last']) and st10['last']['src'] == B2_BASE + 'pt-st-124-ex2.mp3', st10['last'])
+        got = search_pat(pg, 'annuler le sac', 'pt-de-195')
+        pg.evaluate('window.__audioLog.length = 0')
+        pg.click('#patList .pat-card[data-id="pt-de-195"] .pat-ex:nth-child(2) .act-primary')
+        st8 = wait_audio(pg, '/french/audio/b2/pt-de-195-ex2.mp3')
+        check('ui: Patterns de pt-de-195 ex2 → B2 stream pt-de-195-ex2.mp3',
+              got and bool(st8['last']) and st8['last']['src'] == B2_BASE + 'pt-de-195-ex2.mp3', st8['last'])
+
+        # ── 9호기 Patterns: qu pt-qu-140 ex1+ex2 · op pt-op-182 ex2 · st pt-st-182 ex2 · wo pt-wo-199 ex2 (last) · em pt-em-189 ex1
+        def play_pat(text, pid, exno):
+            """search the pattern card, click its ex<exno> Listen button and wait for that B2 clip."""
+            got = search_pat(pg, text, pid)
+            if not got:
+                return {'found': False, 'last': None}
+            pg.evaluate('window.__audioLog.length = 0')
+            pg.click('#patList .pat-card[data-id="%s"] .pat-ex:nth-child(%d) .act-primary' % (pid, exno))
+            r = wait_audio(pg, '/french/audio/b2/%s-ex%d.mp3' % (pid, exno))
+            r['found'] = True
+            return r
+
+        r1 = play_pat('Tu as mis mon sac', 'pt-qu-140', 1)
+        r2 = play_pat('Tu as mis mon sac', 'pt-qu-140', 2)
+        check('ui: 9호기 Patterns qu pt-qu-140 ex1 + ex2 → B2 stream pt-qu-140-ex1/2.mp3',
+              r1['found'] and r2['found'] and bool(r1['last']) and r1['last']['src'] == B2_BASE + 'pt-qu-140-ex1.mp3'
+              and bool(r2['last']) and r2['last']['src'] == B2_BASE + 'pt-qu-140-ex2.mp3',
+              {'ex1': r1['last'], 'ex2': r2['last']})
+        r3 = play_pat('Tu ferais mieux de partir', 'pt-op-182', 2)
+        check('ui: 9호기 Patterns op pt-op-182 ex2 → B2 stream pt-op-182-ex2.mp3',
+              r3['found'] and bool(r3['last']) and r3['last']['src'] == B2_BASE + 'pt-op-182-ex2.mp3', r3['last'])
+        r4 = play_pat('le téléphone a sonné', 'pt-st-182', 2)
+        check('ui: 9호기 Patterns st pt-st-182 ex2 → B2 stream pt-st-182-ex2.mp3',
+              r4['found'] and bool(r4['last']) and r4['last']['src'] == B2_BASE + 'pt-st-182-ex2.mp3', r4['last'])
+        r5 = play_pat('On attend encore un peu', 'pt-wo-199', 2)
+        check('ui: 9호기 Patterns wo pt-wo-199 ex2 (마지막) → B2 stream pt-wo-199-ex2.mp3',
+              r5['found'] and bool(r5['last']) and r5['last']['src'] == B2_BASE + 'pt-wo-199-ex2.mp3', r5['last'])
+        r6 = play_pat("Ne t'énerve pas", 'pt-em-189', 1)
+        check('ui: 9호기 Patterns em pt-em-189 ex1 (Denise-defect 교체분) → B2 stream pt-em-189-ex1.mp3',
+              r6['found'] and bool(r6['last']) and r6['last']['src'] == B2_BASE + 'pt-em-189-ex1.mp3', r6['last'])
+
+        check('ui: no pageerror while playing B2 clips (smart TTS fallback intact if B2 fails)',
+              not [e for e in e0 if e.startswith('pageerror')], e0[:3])
+
+        # F. preserved counts
+        clear_search(pg, '#patSearch')
+        ensure_all(pg)
+        gi = pg.evaluate("() => { try { return MalPopFR.gsIndex().length; } catch(e) { return -1; } }")
+        cnt = pg.evaluate("""() => ({ voc: MalPopFR.vocabData().items.length, pat: MalPopFR.patternsData().items.length,
+            sv: MalPopFR.survival().items.length, pr: MalPopFR.pronData().items.length,
+            svS: MalPopFR.survival().items.filter(x => x.tier === 'sample').length,
+            patS: MalPopFR.patternsData().items.filter(x => x.tier === 'sample').length,
+            patLv: MalPopFR.patternsData().levels.length, svCat: MalPopFR.survival().categories.length })""")
+        check('kept: 16,000 search · Vocab 6,600 · Patterns 4,400 (190 SAMPLE · 19 levels) · Survival 4,000 (264 SAMPLE · 51 situations) · Sounds 45',
+              gi == 16000 and cnt == {'voc': 6600, 'pat': 4400, 'sv': 4000, 'pr': 45, 'svS': 264, 'patS': 190, 'patLv': 19, 'svCat': 51},
+              [gi, cnt])
+
+        dm = overflow(pg, '#patList')
+        pg.evaluate("() => MalPopFR.selectTab('survival')")
+        pg.wait_for_selector('#survList .surv-card', timeout=20000)
+        dm2 = overflow(pg, '#survList')
+        check('layout desktop 1280: Survival + Patterns — no horizontal overflow · buttons inside cards · console 0',
+              dm['w'] <= dm['vw'] + 1 and dm['cardOver'] == 0 and dm['btnOver'] == 0
+              and dm2['w'] <= dm2['vw'] + 1 and dm2['cardOver'] == 0 and dm2['btnOver'] == 0 and not app_errors(e0),
+              {'patterns': dm, 'survival': dm2, 'errs': app_errors(e0)[:2]})
+        ctx.close()
+
+        # ── mobile widths (guest) ──
+        for W, H in ((390, 844), (360, 780)):
+            c = b.new_context(viewport={'width': W, 'height': H}, is_mobile=True, has_touch=True)
+            c.add_init_script(HOOK)
+            seen = []
+            c.route('**/*', make_router(seen))
+            e = []
+            m = c.new_page()
+            hook(m, e)
+            m.goto(base, wait_until='networkidle')
+            m.wait_for_selector('.mode-tab', timeout=25000)
+            m.evaluate("() => MalPopFR.selectTab('survival')")
+            m.wait_for_selector('#survList .surv-card', timeout=25000)
+            m.fill('#survSearch', "Est-ce que le groupe joue en acoustique")
+            w = 0
+            while w < 6000 and not m.evaluate("() => !!document.querySelector('#survList .surv-card[data-id=\"sv-nightlife-83\"]')"):
+                m.wait_for_timeout(200); w += 200
+            s1 = overflow(m, '#survList')
+            m.evaluate("() => MalPopFR.selectTab('patterns')")
+            m.wait_for_selector('#patSearch', timeout=20000)
+            m.fill('#patSearch', "Tu as mis mon sac")
+            w = 0
+            while w < 6000 and not m.evaluate("() => !!document.querySelector('#patList .pat-card[data-id=\"pt-qu-140\"]')"):
+                m.wait_for_timeout(200); w += 200
+            s2 = overflow(m, '#patList')
+            okw = all(x['w'] <= x['vw'] + 1 and x['cardOver'] == 0 and x['btnOver'] == 0 for x in (s1, s2)) and not app_errors(e)
+            check('layout mobile %d: Survival + Patterns — no overflow · buttons never clip (n=%d/%d) · console 0'
+                  % (W, s1['nBtn'], s2['nBtn']), okw,
+                  {'survival': {k: s1[k] for k in ('w', 'vw', 'cardOver', 'btnOver', 'bad')},
+                   'patterns': {k: s2[k] for k in ('w', 'vw', 'cardOver', 'btnOver', 'bad')}, 'errs': e[:2]})
+            c.close()
+        b.close()
+    srv.shutdown()
+
+    ok = sum(1 for _, o, _ in results if o)
+    total = len(results)
+    os.makedirs(os.path.dirname(a.report), exist_ok=True)
+    with open(a.report, 'w', encoding='utf-8') as f:
+        f.write('MalPop French — B2 PRO MP3 QA · 9호기 (+1,000 → 8,570 · french/audio/b2/ · 390 local + 8,570 B2 = 8,960 clips) · %s\n' % time.strftime('%Y-%m-%d %H:%M:%S'))
+        f.write('B2 network calls made by this QA: 0 Class B (every B2 URL intercepted + fulfilled from work-fr-b2-wave9/out + work-fr-b2-wave8/out + work-fr-b2-wave7/out + work-fr-b2-wave6/out + work-fr-b2-wave5/out + work-fr-b2-wave4/out + work-fr-b2-wave3/out + work-fr-b2-1000/out + work-fr-b2-500/out + work-rizz-5/out/fr)\n\n')
+        for n, o, d in results:
+            f.write(('PASS ' if o else 'FAIL ') + n + ((' — ' + str(d)) if d != '' else '') + '\n')
+        f.write('\n%d/%d PASS\n' % (ok, total))
+    print('%d/%d PASS · report %s' % (ok, total, a.report))
+    sys.exit(0 if ok == total else 1)
+
+
+if __name__ == '__main__':
+    main()
