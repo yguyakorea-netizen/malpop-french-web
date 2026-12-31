@@ -23,7 +23,7 @@ OUTDIR = os.path.join(HERE, 'out')
 SHOTS = os.path.join(OUTDIR, 'sample-mp3')
 MANIFEST = os.path.join(HERE, 'sample_mp3_manifest.json')
 DEFAULT_OUT = '/workspace/downloads/fr-sample-mp3-live-2026-12-30.png'
-VER = '20261231b2pro9570'
+VER = '20261231b2pro10570'
 
 results = []
 
