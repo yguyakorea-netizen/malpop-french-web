@@ -23,11 +23,23 @@ OUTDIR = os.path.join(HERE, 'out')
 SHOTS = os.path.join(OUTDIR, 'shots-16k')
 MANIFEST = os.path.join(HERE, 'sample_mp3_manifest.json')
 LIVE_SHOT = '/workspace/downloads/malpop-fr-16k-live-2026-12-30.png'
-VER = '20261231b2pro10570'
+VER = '20270101b2pro11570'
 BANNED = re.compile(r'(?i)(?<!tax-)(?<!hands-)\bfree\b|무료|gratis|grátis|gratuit|kostenlos|gratuito|miễn phí|ฟรี|percuma|無料|免費|免费')
 BRANDS = re.compile(r'(?i)duolingo|hellotalk|lingodeer|teuida|babbel|rosetta\s*stone|memrise|cake\s*speak')
 
 results = []
+
+
+def click_tab(page, tab):
+    """Hermes v1.0: tabs outside the core 5 (vibe · rizz · regional · connectors · quiz) live in the More ▾ drawer."""
+    hidden = page.evaluate("(t) => { const el = document.querySelector('.mode-tab[data-tab=' + JSON.stringify(t) + ']'); return !!el && el.classList.contains('hx-x') && el.getBoundingClientRect().width === 0; }", tab)
+    if hidden:
+        if not page.is_visible('#hxMoreBtn'):
+            page.evaluate('() => window.scrollTo(0, 0)')
+            page.wait_for_timeout(400)
+        page.click('#hxMoreBtn')
+        page.wait_for_timeout(400)
+    page.click('.mode-tab[data-tab="%s"]' % tab)
 
 
 def check(name, ok, detail=''):
@@ -314,7 +326,7 @@ def run(live=False, report_name='report-16000.txt'):
             page.locator('.mode-tab[data-tab="textbook"]').click(); page.wait_for_timeout(500)
             tb_count = page.inner_text('#textbookCount')
             check('Textbook tab renders (count 155 cards)', '155' in tb_count, tb_count)
-            page.locator('.mode-tab[data-tab="connectors"]').click(); page.wait_for_timeout(800)
+            click_tab(page, 'connectors'); page.wait_for_timeout(800)
             gw_count = page.inner_text('#connCount')
             check('Glue Words tab renders (200 words)', '200' in gw_count, gw_count)
 

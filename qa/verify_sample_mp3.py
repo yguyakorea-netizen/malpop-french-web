@@ -23,9 +23,21 @@ OUTDIR = os.path.join(HERE, 'out')
 SHOTS = os.path.join(OUTDIR, 'sample-mp3')
 MANIFEST = os.path.join(HERE, 'sample_mp3_manifest.json')
 DEFAULT_OUT = '/workspace/downloads/fr-sample-mp3-live-2026-12-30.png'
-VER = '20261231b2pro10570'
+VER = '20270101b2pro11570'
 
 results = []
+
+
+def click_tab(page, tab):
+    """Hermes v1.0: tabs outside the core 5 (vibe · rizz · regional · connectors · quiz) live in the More ▾ drawer."""
+    hidden = page.evaluate("(t) => { const el = document.querySelector('.mode-tab[data-tab=' + JSON.stringify(t) + ']'); return !!el && el.classList.contains('hx-x') && el.getBoundingClientRect().width === 0; }", tab)
+    if hidden:
+        if not page.is_visible('#hxMoreBtn'):
+            page.evaluate('() => window.scrollTo(0, 0)')
+            page.wait_for_timeout(400)
+        page.click('#hxMoreBtn')
+        page.wait_for_timeout(400)
+    page.click('.mode-tab[data-tab="%s"]' % tab)
 
 
 def check(name, ok, detail=''):
@@ -220,7 +232,7 @@ def main():
             area_ok = {}
             for area, tab, ready, click_sel, expect_file in AREA_CASES:
                 page.evaluate("document.getElementById('toast') && (document.getElementById('toast').textContent='')")
-                page.click(f'.mode-tab[data-tab="{tab}"]')
+                click_tab(page, tab)
                 if area == 'rizz':
                     page.wait_for_selector('#vibeSegRizz', timeout=15000)
                     page.click('#vibeSegRizz')
@@ -307,7 +319,7 @@ def main():
 
             # fallback: 404 mapped clip → TTS fallback (desktop only)
             if label == 'desktop':
-                page.click('.mode-tab[data-tab="connectors"]')
+                click_tab(page, 'connectors')
                 page.wait_for_selector('#connList .gw-card[data-id="gw-001"]', timeout=15000)
                 sim404['on'] = True
                 page.evaluate("window.__tts.length = 0; window.MalPopFR.sampleAudioMap['Je voudrais venir, mais je travaille ce soir.'] = 'missing-sample.mp3';")
