@@ -4,7 +4,7 @@
 
 Checks (local server by default · --live runs the same checks against https://fr.malpop.com/):
   A. Repo: audio/sample 390 files (sv-* 141 · pt-*-ex* 124 · other 125) · SAMPLE_AUDIO_MAP 390 keys → 390 unique files
-           · legacy 190 entries intact (spot-checked) · index.html app.js?v=20261230core · styles.css?v=20261230btn · id="vipPass"
+           · legacy 190 entries intact (spot-checked) · index.html app.js?v=20261230core · styles.css?v=20261231ux · id="vipPass"
   B. HTTP: all 390 sample MP3 return 200
   C. UI: Survival sv-airport-02 (new) Listen → sv-airport-02.mp3 · Slow 0.8x · 🔁 3회 1.0→0.8→1.0
          new ext3 situation business → sv3-business-001.mp3 · vocab root sv-airport-01 (legacy) kept
@@ -21,7 +21,7 @@ import argparse, functools, hashlib, http.server, json, os, re, socketserver, sy
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 LIVE = 'https://fr.malpop.com/'
-VER = 'app.js?v=20261231b2pro6570'
+VER = 'app.js?v=20261231b2pro7570'
 PRO_KEY = 'malpop_fr_pro_v1'
 PRO_VAL = json.dumps({"pro": True, "plan": "vip", "checkedAt": int(time.time() * 1000)})
 
@@ -101,8 +101,8 @@ def main():
                  'Pouvez-vous vérifier la carte bancaire ?': 'pt-bn-001-ex1.mp3', 'On annonce le soleil pour demain.': 'pt-na-001-ex1.mp3'}
     check('repo: new keys mapped (sv-airport-02 · sv3-business-001 · sv3-optician-001 · pt-b-02-ex1 · pt-t-03-ex1 · pt-p-02-ex1 · pt-bn-001-ex1 · pt-na-001-ex1)',
           all(mp.get(k) == v for k, v in new_probe.items()), {k: mp.get(k) for k in new_probe})
-    check('repo: index.html loads ' + VER + ' · styles.css?v=20261230btn · id="vipPass" · privacy.html kept',
-          ('<script src="%s"></script>' % VER) in idx and 'styles.css?v=20261230btn' in idx and 'id="vipPass"' in idx
+    check('repo: index.html loads ' + VER + ' · styles.css?v=20261231ux · id="vipPass" · privacy.html kept',
+          ('<script src="%s"></script>' % VER) in idx and 'styles.css?v=20261231ux' in idx and 'id="vipPass"' in idx
           and os.path.exists(os.path.join(ROOT, 'privacy.html')), '')
     new_files = ['sv-airport-02', 'sv3-business-001', 'sv3-optician-001', 'pt-b-02-ex1', 'pt-t-03-ex1', 'pt-p-02-ex1', 'pt-bn-001-ex1', 'pt-na-001-ex1', 'pt-so-004-ex2']
     check('repo: new MP3 sizes ≥ 800 B (24 kHz mono 48 kbps)', all(os.path.getsize(os.path.join(ROOT, 'audio/sample', s + '.mp3')) >= 800 for s in new_files), new_files)
