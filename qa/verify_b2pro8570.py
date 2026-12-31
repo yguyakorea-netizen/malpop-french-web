@@ -227,8 +227,9 @@ def main():
         "Ne t'énerve pas.": "pt-em-189-ex1",
         "Ne vous énervez pas.": "pt-em-189-ex2",
         "Je voudrais un forfait data.": "pt-ph-189-ex2",
-        "J'ai un hématome au bras.": "pt-he-222-ex2"}
-    check('repo: 7 legacy keys intact · 6 1호기 · 5 2호기 · 7 3호기 · 9 4호기 · 8 5호기 · 10 6호기 · 10 7호기 · 10 8호기 keys kept · 10 9호기 keys point at french/audio/b2/<id>.mp3',
+        "J'ai un hématome au bras.": "pt-he-222-ex2",
+        "Est-ce que l'eau chaude est incluse dans les charges ?": "sv-rent-100"}
+    check('repo: 7 legacy keys intact · 6 1호기 · 5 2호기 · 7 3호기 · 9 4호기 · 8 5호기 · 10 6호기 · 10 7호기 · 10 8호기 keys kept · 11 9호기 keys (incl. the sv-rent-100 apostrophe fix) point at french/audio/b2/<id>.mp3',
           all(mp.get(k) == v for k, v in legacy_probe.items())
           and all(bm.get(k) == v for k, v in w1_probe.items())
           and all(bm.get(k) == v for k, v in w2_probe.items())
@@ -391,6 +392,7 @@ def main():
             w9: MalPopFR.sampleAudioFor("Tu as mis mon sac où ?"),
             w9b: MalPopFR.sampleAudioFor('  On attend   encore un peu ? '),
             w9c: MalPopFR.sampleAudioFor("Ne t'énerve pas."),
+            w9d: MalPopFR.sampleAudioFor("Est-ce que l'eau chaude est incluse dans les charges ?"),
             w8: MalPopFR.sampleAudioFor("Est-ce que le groupe joue en acoustique ?"),
             w8b: MalPopFR.sampleAudioFor('  Combien coûte le changement de verres   seulement ? '),
             w8r: MalPopFR.sampleAudioFor("J'aime bien la façon dont tu ris."),

@@ -7701,7 +7701,7 @@
     "Mes yeux fatiguent devant l'écran.": "sv3-optician-092",
     "Envoie-moi la photo en pièce jointe.": "sv3-sns-093",
     "Vous avez une carte de fidélité ?": "sv-nightlife-100",
-    "Est-ce que l\\x27eau chaude est incluse dans les charges ?": "sv-rent-100",
+    "Est-ce que l'eau chaude est incluse dans les charges ?": "sv-rent-100",
     "Merci, à la prochaine fois.": "sv-salon-100",
     "Merci de votre aide, bonne journée.": "sv-admin-100",
     "Merci, la commande était parfaite.": "sv-delivery-100",
