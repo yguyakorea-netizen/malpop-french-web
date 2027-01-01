@@ -11,7 +11,7 @@ at 0 Class B transactions.
 A. repo  : audio/sample still exactly 390 MP3 (0 new repo MP3 · no audio/b2/) · SAMPLE_AUDIO_MAP 390 keys ·
            B2_AUDIO_MAP 15,638 keys / 15,638 unique ids / 0 overlap with the sample map · audio/b2_map.json mirror
            (15,638 keys · survival 3,659 · patterns 6,454 · rizz 93 · vibe 219 · textbook 225 · regional 632 ·
-           connectors 356 · vocab 4,000) · 1호기…16호기 anchors intact + 17호기 anchors mapped · index.html app.js?v=20270101b2pro15638 + styles.css?v=20261231ux + id="vipPass" + privacy.html
+           connectors 356 · vocab 4,000) · 1호기…16호기 anchors intact + 17호기 anchors mapped · index.html app.js?v=20270101onvia1 + styles.css?v=20261231ux + id="vipPass" + privacy.html
 B. http  : all 390 repo-local sample MP3 → 200 (localhost)
 C. js    : sampleAudioFor() = repo-local first → B2 URL second (whitespace-normalised) → null third
 D. ui    : guest Pro lock kept (Survival sv-nightlife-83 + Patterns pt-qu-140 · 9호기) · Pro → sv-nightlife-83 (1.0x ·
@@ -58,7 +58,7 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-VER = 'app.js?v=20270101b2pro15638'
+VER = 'app.js?v=20270101onvia1'
 B2_BASE = 'https://f004.backblazeb2.com/file/malpop-audio/french/audio/b2/'
 B2_OUTS = ['/workspace/work-fr-b2-wave17/out', '/workspace/work-fr-b2-wave16/out', '/workspace/work-fr-b2-wave15/out', '/workspace/work-fr-b2-wave14/out', '/workspace/work-fr-b2-wave13/out', '/workspace/work-fr-b2-wave12/out', '/workspace/work-fr-b2-wave11/out', '/workspace/work-fr-b2-wave10/out', '/workspace/work-fr-b2-wave9/out', '/workspace/work-fr-b2-wave8/out', '/workspace/work-fr-b2-wave7/out', '/workspace/work-fr-b2-wave6/out', '/workspace/work-fr-b2-wave5/out', '/workspace/work-fr-b2-wave4/out', '/workspace/work-fr-b2-wave3/out', '/workspace/work-fr-b2-1000/out',
            '/workspace/work-fr-b2-500/out', '/workspace/work-rizz-5/out/fr']
