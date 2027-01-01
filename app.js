@@ -19856,13 +19856,13 @@
      WHY headline → tap ✈️ / 💕 / 💼 → one real line plays from an existing native MP3
      (repo-local audio/sample + Backblaze B2 · no new audio is generated). */
   var WHY_SCENES = {
-    travel: { text: "Un café, s'il vous plaît.", meaning: {
+    travel: { text: "Un café, s'il vous plaît.", roman: "UHN kah-FAY, seel voo PLEH.", phon: { ko: "앵 카페, 실 부 플레.", ja: "アン カフェ、シル ヴ プレ。" }, meaning: {
       en: "A coffee, please.", ko: "커피 한 잔 주세요.", ja: "コーヒーをひとつお願いします。", zh: "请给我一杯咖啡。",
       es: "Un café, por favor.", vi: "Cho tôi một ly cà phê.", th: "ขอกาแฟหนึ่งแก้ว", de: "Einen Kaffee, bitte.", id: "Satu kopi, tolong.", pt: "Um café, por favor." } },
-    love: { text: "Ton sourire illumine ma journée.", meaning: {
+    love: { text: "Ton sourire illumine ma journée.", roman: "TOHN soo-REER ee-lew-MEEN mah zhoor-NAY.", phon: { ko: "통 수리르 일뤼민 마 주르네.", ja: "トン スリール イリュミンヌ マ ジュルネ。" }, meaning: {
       en: "Your smile lights up my day.", ko: "네 미소가 내 하루를 밝혀 줘.", ja: "あなたの笑顔が私の一日を照らしてくれる。", zh: "你的笑容照亮了我的一天。",
       es: "Tu sonrisa ilumina mi día.", vi: "Nụ cười của bạn làm bừng sáng cả ngày của tôi.", th: "รอยยิ้มของคุณทำให้วันของฉันสว่างไสว", de: "Dein Lächeln hellt meinen Tag auf.", id: "Senyummu menerangi hariku.", pt: "Seu sorriso ilumina o meu dia." } },
-    work: { text: "Je vous envoie mon CV par email.", meaning: {
+    work: { text: "Je vous envoie mon CV par email.", roman: "zhuh voo ahn-VWAH MOHN say-VAY par ee-MEL.", phon: { ko: "주 부 앙부아 몽 세베 파르 에멜.", ja: "ジュ ヴ アンヴォワ モン セヴェ パール エメル。" }, meaning: {
       en: "I'll send you my CV by email.", ko: "이력서를 이메일로 보내 드릴게요.", ja: "履歴書をメールでお送りします。", zh: "我会把简历通过邮件发给您。",
       es: "Le envío mi CV por correo electrónico.", vi: "Tôi sẽ gửi CV của mình qua email.", th: "ฉันจะส่งเรซูเม่ให้ทางอีเมล", de: "Ich schicke Ihnen meinen Lebenslauf per E-Mail.", id: "Saya kirim CV saya lewat email.", pt: "Envio o meu currículo por e-mail." } }
   };
@@ -19878,6 +19878,28 @@
     if (!src) { try { src = b2AudioFor(text); } catch (e) {} }
     return src;
   }
+  /* 🈯 WHY pronunciation line — follows the UI language's own script:
+     ko UI → natural Hangul pronunciation · ja UI → natural Katakana pronunciation
+     · every other UI → clean Easy Phonetic roman line. */
+  function whyPhonFor(sc) {
+    if (!sc) return '';
+    if (state.lang === 'ko') return (sc.phon && sc.phon.ko) || sc.roman || '';
+    if (state.lang === 'ja') return (sc.phon && sc.phon.ja) || sc.roman || '';
+    return sc.roman || '';
+  }
+  function whyPhonLang(sc) {
+    if (state.lang === 'ko' && sc && sc.phon && sc.phon.ko) return 'ko';
+    if (state.lang === 'ja' && sc && sc.phon && sc.phon.ja) return 'ja';
+    return 'fr-Latn';
+  }
+  function whyPaintPhon(sc) {
+    var rom = $('#whyRoman');
+    if (!rom) return;
+    var txt = whyPhonFor(sc);
+    rom.textContent = txt;
+    rom.lang = whyPhonLang(sc);
+    rom.hidden = !txt;
+  }
   function whySyncLang() {
     var p1 = $('#whyPlay1x'), p08 = $('#whyPlaySlow');
     if (p1) p1.setAttribute('aria-label', t('whyPlayAria'));
@@ -19886,6 +19908,7 @@
     var sc = WHY_SCENES[whySceneId];
     var mean = $('#whyMeaning');
     if (sc && mean) mean.textContent = sc.meaning[state.lang] || sc.meaning.en || '';
+    if (sc) whyPaintPhon(sc);
   }
   function whyPaint() {
     var a = whyAudioEl();
@@ -19915,6 +19938,7 @@
     whyErred = false;
     var card = $('#whyCard'), say = $('#whySay'), mean = $('#whyMeaning');
     if (say) say.textContent = sc.text;
+    whyPaintPhon(sc);
     if (mean) mean.textContent = sc.meaning[state.lang] || sc.meaning.en || '';
     if (card) card.hidden = false;
     $$('.why-chip').forEach(function (b) {
@@ -20045,6 +20069,7 @@
     b2AudioBase: B2_AUDIO_BASE,
     b2AudioDir: B2_AUDIO_DIR,
     whySelect: whySelect, whyPlay: whyPlay, whyStop: whyStop,
+    whyPhonFor: whyPhonFor,
     whyState: function () { var a = whyAudioEl(); return { scene: whySceneId, playing: !!(a && !a.paused && whyPlayingBtn), rate: a ? a.playbackRate : null, src: a ? a.currentSrc || a.src : '' }; },
     playSample: function (text, rate) { return speak(text, rate || 1); },
     _sampleAudioState: function () {
