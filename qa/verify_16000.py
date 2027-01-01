@@ -23,7 +23,7 @@ OUTDIR = os.path.join(HERE, 'out')
 SHOTS = os.path.join(OUTDIR, 'shots-16k')
 MANIFEST = os.path.join(HERE, 'sample_mp3_manifest.json')
 LIVE_SHOT = '/workspace/downloads/malpop-fr-16k-live-2026-12-30.png'
-VER = '20270101b2pro11638'
+VER = '20270101b2pro12638'
 BANNED = re.compile(r'(?i)(?<!tax-)(?<!hands-)\bfree\b|무료|gratis|grátis|gratuit|kostenlos|gratuito|miễn phí|ฟรี|percuma|無料|免費|免费')
 BRANDS = re.compile(r'(?i)duolingo|hellotalk|lingodeer|teuida|babbel|rosetta\s*stone|memrise|cake\s*speak')
 
