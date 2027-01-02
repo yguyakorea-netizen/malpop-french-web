@@ -211,3 +211,11 @@ python3 qa/verify_b2pro15638.py               # ☁️ B2 PRO 15,638 (french/aud
 ```
 
 Deploy target: GitHub Pages + custom domain `fr.malpop.com` (CNAME included).
+
+## 🎙️ P0 패턴 예문 Wave 1 (2027-01-02 · 누락 패턴 예문 전량 보수)
+
+- 누락 513행 → 고유 **482클립** `french/audio/b2/<pt-id>-ex1|ex2.mp3` (fr-FR-DeniseNeural · edge-tts · 24 kHz mono 48 kbps · loudnorm −16 LUFS)
+- B2 `french/audio/b2/` 15,838 → **16,320** text-keyed clips · `app.js` B2_AUDIO_MAP + `audio/b2_map.json` 동일 · `app.js?v=20270102p0pat1`
+- ASR(faster-whisper small): raw ≥0.80 426/482 · prompt 재전사 회복 51 · ASR 한계 5
+
+- 단음 2건 재합성: `gw-057-word` 「hein」 0.16s → 「Hein ?」 rate −20% 0.25s · `gw-152-word` 「heu」 0.16s → 「Heu...」 rate −20% 0.24s (B2 덮어쓰기 · `?v=20270102p0pat1` 캐시버스트)
