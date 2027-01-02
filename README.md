@@ -219,3 +219,11 @@ Deploy target: GitHub Pages + custom domain `fr.malpop.com` (CNAME included).
 - ASR(faster-whisper small): raw ≥0.80 426/482 · prompt 재전사 회복 51 · ASR 한계 5
 
 - 단음 2건 재합성: `gw-057-word` 「hein」 0.16s → 「Hein ?」 rate −20% 0.25s · `gw-152-word` 「heu」 0.16s → 「Heu...」 rate −20% 0.24s (B2 덮어쓰기 · `?v=20270102p0pat1` 캐시버스트)
+
+## 🎙️ P0 맛보기(SAMPLE) 누락 Wave 3 (2027-01-02 · 맛보기 노출 값 누락 보수)
+
+- 맛보기(SAMPLE) 노출 값 중 맵·로컬 샘플에 없던 **581값 → 581클립** `french/audio/b2/<id>.mp3` (fr-FR-DeniseNeural · edge-tts · 24 kHz mono 48 kbps · loudnorm −16 LUFS · 20/60 ms 트림)
+- 팩 구성: REGIONAL 30 · REGIONAL_PACKS 30 · SURVIVAL 16 · SURVIVAL_PACKS 93 · TEXTBOOK 10 · VIBE 12 · VIBE_PACKS 28 · VOCAB 79 · VOCAB_PACKS 283
+- B2 `french/audio/b2/` 16,320 → **16,901** text-keyed clips · `app.js` B2_AUDIO_MAP + `audio/b2_map.json` 동일 · `app.js?v=20270102p0sample3`
+- ASR(faster-whisper small): raw ≥0.80 478/581 · prompt 재전사 회복 78 · ASR 한계 25 (동일 텍스트 재합성 파형 상관 ≥0.997 · 확인)
+- 단음 1건 재합성: `voc-food-03` 「eau」 0.18s → 「Eau !」 rate −20% 0.27s (B2 덮어쓰기)
